@@ -5,5 +5,11 @@
     "default_qty_value": 100,
     "commission_value": 0,
     "slippage": 0
+  },
+  "runtime_overrides": {
+    "syminfo_metadata": {
+      "qty_step": 0.0001,
+      "mincontract": 0.0001
+    }
   }
 }
