@@ -65,10 +65,10 @@ git -C corpus status --short
 
 Beyond this public corpus, the engine is graded on a much larger private set of
 community-shared TradingView scripts (private under TradingView's Terms of Service
-— not redistributable). **Measured (UTC promotion date: <!-- pf:scoreboard.date -->2026-10-06<!-- /pf -->)** on main engine <!-- pf:scoreboard.engineCommit|short-code -->`59082e69`<!-- /pf --> with codegen-oss <!-- pf:scoreboard.codegenCommit|short-code -->`1e6eb833`<!-- /pf --> (baseline <!-- pf:scoreboard.id|code -->`pineforge-parity-baseline-20261006-codegen-1e6eb833`<!-- /pf -->, snapshot <!-- pf:scoreboard.snapshotSha256|short-code -->`8db963b7`<!-- /pf -->) covers <!-- pf:scoreboard.population|int -->8,006<!-- /pf --> probes: <!-- pf:scoreboard.graded|int -->7,989<!-- /pf --> are graded — **<!-- pf:scoreboard.excellent|int -->7,983<!-- /pf --> excellent (<!-- pf:scoreboard.excellentPct|pct -->99.92<!-- /pf --> %)
-and <!-- pf:scoreboard.strong|int -->6<!-- /pf --> strong (<!-- pf:scoreboard.strongPct|pct -->0.08<!-- /pf --> %), <!-- pf:scoreboard.belowStrong|int -->0<!-- /pf --> below strong** —
-and <!-- pf:scoreboard.anomaliesExcluded|int -->17<!-- /pf --> are excluded as TradingView-side defects. <!-- pf:scoreboard.corpusProbes|int -->309<!-- /pf --> of
-this corpus's 312 probes belong to that population, <!-- pf:scoreboard.scopes.corpus.excellent|int -->309<!-- /pf --> excellent there
+— not redistributable). **Measured (UTC promotion date: <!-- pf:scoreboard.date -->2026-12-03<!-- /pf -->)** on main engine <!-- pf:scoreboard.engineCommit|short-code -->`88204072`<!-- /pf --> with codegen-oss <!-- pf:scoreboard.codegenCommit|short-code -->`35393265`<!-- /pf --> (baseline <!-- pf:scoreboard.id|code -->`pineforge-parity-baseline-20261203-engine-88204072`<!-- /pf -->, snapshot <!-- pf:scoreboard.snapshotSha256|short-code -->`25ea500d`<!-- /pf -->) covers <!-- pf:scoreboard.population|int -->10,368<!-- /pf --> probes: <!-- pf:scoreboard.graded|int -->10,261<!-- /pf --> are graded — **<!-- pf:scoreboard.excellent|int -->10,021<!-- /pf --> excellent (<!-- pf:scoreboard.excellentPct|pct -->97.66<!-- /pf --> %)
+and <!-- pf:scoreboard.strong|int -->146<!-- /pf --> strong (<!-- pf:scoreboard.strongPct|pct -->1.42<!-- /pf --> %), <!-- pf:scoreboard.belowStrong|int -->94<!-- /pf --> below strong** —
+and <!-- pf:scoreboard.anomaliesExcluded|int -->106<!-- /pf --> are excluded as TradingView-side defects. <!-- pf:scoreboard.corpusProbes|int -->309<!-- /pf --> of
+this corpus's 312 probes belong to that population, <!-- pf:scoreboard.scopes.corpus.excellent|int -->303<!-- /pf --> excellent there
 (the three left out are `analyzer-self-test-multi-mode-01`,
 `bracket-rivet-calc-on-fill-01` and `order-switchback-all-in-reversal-01`).
 
