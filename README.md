@@ -27,7 +27,7 @@ against `tv_trades.csv` with `scripts/verify_corpus.py`. At engine `35db01c`
   engine README on `main` reports the probe as matching on the maintainers'
   baseline, so the diagnosis is under review.
 - **0** strong / moderate / weak / minimal / missing.
-- **431,244** TradingView trades in the committed `tv_trades.csv` files (311
+- **431,607** TradingView trades in the committed `tv_trades.csv` files (311
   probes; `analyzer-self-test-multi-mode-01` keeps its four per-mode TradingView
   tapes in `trades-*.csv`).
 
@@ -74,7 +74,7 @@ this corpus's 312 probes belong to that population, <!-- pf:scoreboard.scopes.co
 
 Release **1.3.0 grades <!-- pf:releases[1.3.0].scoreboard.excellent|int -->7,982<!-- /pf --> excellent / <!-- pf:releases[1.3.0].scoreboard.strong|int -->7<!-- /pf --> strong until the next release**, on <!-- pf:releases[1.3.0].scoreboard.graded|int -->7,989<!-- /pf --> probes (baseline <!-- pf:releases[1.3.0].scoreboard.id|code -->`pineforge-parity-baseline-20261006-engine-7a1f01c0`<!-- /pf -->, <!-- pf:releases[1.3.0].scoreboard.date -->2026-10-06<!-- /pf -->). A main scoreboard advance does not change release results.
 
-The quantities above render from the public [facts tokens](https://github.com/pineforge-4pass/pineforge-release/blob/main/facts/facts.json). Maintain them with `lab facts render --repo . --facts <local facts file or pinned raw URL>`; `lab facts check` with the same inputs reports drift. Grades are registry-derived; the authored-script and closed-trade inventory is explicitly sourced to a historical public README for the identical population, not to registry row or slug totals.
+The quantities above render from the public [facts tokens](https://github.com/pineforge-4pass/pineforge-release/blob/main/facts/facts.json). Maintain them with `lab facts render --repo . --facts <local facts file or pinned raw URL>`; `lab facts check` with the same inputs reports drift. Grades are registry-derived; the authored-script and closed-trade inventory is explicitly sourced to a historical public README for the release 1.0.1 population, not to registry row or slug totals.
 
 The 60 PineForge-owned additions introduced across the 282- and 312-probe
 expansions are all independently authored, source-bound to actual
@@ -91,10 +91,10 @@ table the engine's sweep emits. The `.md` copy committed here is the report of t
 
 ## Artifact tuple
 
-Each probe directory ships this core artifact tuple in git. 122 of the 312 probes
+Each probe directory ships this core artifact tuple in git. 128 of the 312 probes
 also carry an `inputs.json` (probe metadata: the timezone of the TradingView
 export, timeframes and input overrides, and, for the declared anomaly, its
-`expected_tier`); the other 190 have none.
+`expected_tier`); the other 184 have none.
 
 | File                | Source                       | Role                                                       |
 | ------------------- | ---------------------------- | ---------------------------------------------------------- |
@@ -212,7 +212,7 @@ Total: **312** probes.
 
 ## Naming convention
 
-Every probe directory follows:
+306 of the 312 probe directories follow:
 
 ```
 <category>-<descriptive-slug>-NN[a-z]?
@@ -350,8 +350,8 @@ excursions):
 
 ```
 Trade #,Type,Date and time,Price,Qty,Net PnL,Net PnL %,Favorable excursion USD,Adverse excursion USD,Cumulative PnL,Engine entry incarnation,Engine range-end
-325,Exit long,2026-05-04 00:00,2316.970000,3.13888382,-23.605034,-0.3240,107.077924,-29.902966,-2817.536822,,open
-325,Entry long,2026-05-03 11:45,2320.780000,3.13888382,-23.605034,-0.3240,107.077924,-29.902966,-2817.536822,1756,
+325,Exit long,2026-05-04 00:00,2316.970000,3.1388,-23.604404,-0.3240,107.075065,-29.902167,-2817.441265,,open
+325,Entry long,2026-05-03 11:45,2320.780000,3.1388,-23.604404,-0.3240,107.075065,-29.902167,-2817.441265,1756,
 ```
 
 All 312 tapes committed here have those 12 columns. `Engine range-end` reads
