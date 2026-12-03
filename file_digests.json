@@ -1324,7 +1324,7 @@
   "validation/ta-stochastic-rsi-cross-01/engine_trades.csv": "429f54f95244f675b2bb6d39ad7e36d57cc8fe704b8a023f34bf02b237148e11",
   "validation/ta-stochastic-rsi-cross-01/generated.cpp": "2562a34d2f2d164684e29bb9de53de42c60b26703b3416698c794c6bbcd64477",
   "validation/ta-stochastic-rsi-cross-01/inputs.json": "c0ce097aa576fb7d635f620c909b8d2b571ab330001c3cca38c981da0f81ccc2",
-  "validation/ta-stochastic-rsi-cross-01/metrics.json": "96501432d8b751d4d83621a25af76ba5924ff4964ca6eb2829092896c892e74c",
+  "validation/ta-stochastic-rsi-cross-01/metrics.json": "9437a678d57aa8b4f048caeb71e46e56283311b02f5c8cac505dfc7abb3e86bd",
   "validation/ta-stochastic-rsi-cross-01/strategy.pine": "e865936219d2c79a18afc90af6738ecf819b7762535e517c175ab1603a8e6988",
   "validation/ta-stochastic-rsi-cross-01/tv_trades.csv": "a8560526c3f1737b3d9c9f9fad9f2e35f8bca3625d5e72110e9369903951de98",
   "validation/ta-str-match-regex-filter-01/engine_trades.csv": "e5284f109af1fece01fd6b0582a170f7a8e82a6e858c48fb3884e0862bad515a",
