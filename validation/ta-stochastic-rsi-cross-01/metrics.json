@@ -17,7 +17,7 @@
     "schemaVersion": 1,
     "wsEndpoint": "wss://history-data.tradingview.com/socket.io/websocket?from=chart%2F&type=chart&auth=sessionid",
     "authUser": "redacted",
-    "accountType": "paid",
+    "accountType": "unknown",
     "pineId": "redacted",
     "pineVersion": "0.123071",
     "script_sent_sha256": "e865936219d2c79a18afc90af6738ecf819b7762535e517c175ab1603a8e6988",
