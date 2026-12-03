@@ -1320,7 +1320,7 @@
   "validation/ta-stoch-slow-k-d-cross-01/generated.cpp": "49ab3996687562626adeca18dbf3b9209b07f9e3299d3de29796380dbf2228c3",
   "validation/ta-stoch-slow-k-d-cross-01/strategy.pine": "1b432630953159614597042a69168062ee1f66944931a6b0dd4230345023e419",
   "validation/ta-stoch-slow-k-d-cross-01/tv_trades.csv": "3043d4364e968129f3380b853d49fda8899103c0df2ef81c183336e572a5d725",
-  "validation/ta-stochastic-rsi-cross-01/REFERENCE.md": "c05e44db6203b5541e1a4bd9008cfcf08e50d7c412930c7c494570fea7b6af34",
+  "validation/ta-stochastic-rsi-cross-01/REFERENCE.md": "f9f137e4422d2e18765516e2bbf7d0b9a67518aa03e1456fff8d8d3ae3b95468",
   "validation/ta-stochastic-rsi-cross-01/engine_trades.csv": "429f54f95244f675b2bb6d39ad7e36d57cc8fe704b8a023f34bf02b237148e11",
   "validation/ta-stochastic-rsi-cross-01/generated.cpp": "2562a34d2f2d164684e29bb9de53de42c60b26703b3416698c794c6bbcd64477",
   "validation/ta-stochastic-rsi-cross-01/inputs.json": "c0ce097aa576fb7d635f620c909b8d2b571ab330001c3cca38c981da0f81ccc2",
