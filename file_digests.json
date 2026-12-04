@@ -1534,7 +1534,7 @@
   "validation/vwap-bands-mean-reversion-2sigma-01/strategy.pine": "54bea19d43aee742b8d50c93d7428e8e155a12752db993469a84d0cbc3a4a841",
   "validation/vwap-bands-mean-reversion-2sigma-01/tv_trades.csv": "960ce94f3d111e76e8aa64ae127c6a282cbece8562d7537d1df1eddbf0bb4fa3",
   "validation_report.html": "d53fbe1e282bc7fdd2738a8dae7b88af225b37198c31c3e725b98d9ec74d8c06",
-  "validation_report.md": "1f3d0ad0306f22e084c427c1965489dfae9a1e3c7ec2563f7726f66d1b17d43b",
+  "validation_report.md": "ce922a798b9981f53337541dfd3530b3acbe1499a61eef93e1e7b7eacbba6656",
   "validation_report.pdf": "8102f73f0eac1d2cfdba723a62b3a9bdc957d1a2d997103c9faa2cc8c0f06164"
  },
  "schema_version": "pineforge-corpus-file-digests-v1"
