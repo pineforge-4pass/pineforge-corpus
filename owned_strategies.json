@@ -447,7 +447,7 @@
         "inputs_sha256": "300e9b392ea5629a66e53ccc4717767edbf7794320d1587408f6ac80b7c05781",
         "readme_sha256": "df32d9e8e976ee9440627352643e722addf8f9976b0d794ac7119e2c987dc9dc",
         "source_sha256": "5dfb96e28b923ef40bc26da198ae17164b08254633e3fa9e25adf32121337b1e",
-        "tradingview_trade_export_sha256": "a45a77b2178f9c252fa6e42a655da04235397b35d05820c10b96e3d5a6bbb46e"
+        "tradingview_trade_export_sha256": "cf9a1a30bffad62dfeb17a2b1300925eb9c06a588ea25c942c264b0acbcc06fb"
       },
       "batch": 3,
       "category": "fill_recalculation",
@@ -1324,7 +1324,7 @@
         "inputs_sha256": "f03ab82d95df233571635b13d885dd00dda160f26cbe4b0c3ef0d5c129d91126",
         "readme_sha256": "18f38d61b2ec64a02d812bb286e44490748a7a23b0ce52487d075ced5bf92f36",
         "source_sha256": "98f1e3f4bfad5ecd6cd5315919d9857030d096956585470d50b44353a5eb28d0",
-        "tradingview_trade_export_sha256": "7c142617ca78c7c4cb189f5fdfc1a6861195194fcaa301a54d0e0cc7fcdb8b27"
+        "tradingview_trade_export_sha256": "85ee0577d6031469a41bd22e6d8b95ec3c23473e35bb0fcf04f2f5af22e81eef"
       },
       "batch": 1,
       "category": "momentum",
