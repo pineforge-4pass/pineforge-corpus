@@ -126,8 +126,8 @@ before cloning or run `git lfs pull`):
 - `data/ohlcv_ETH-USDT-USDT_1m.csv` — Binance ETH-USDT-USDT perp
   1-minute bars spanning more than six years from 2020-01-01 00:00 UTC
   through 2026-05-04 15:14 UTC. Its SHA-256 is
-  `db8c1332da093008cfbd063e05db0b33fe8f7fd35d78cf058a366519eb9f6cc5`.
-  The pinned file contains 32 forward gaps totalling 175 missing minutes;
+  `364edff879bb88db9547b13c297532bd1df0fe494630dba4912e403fe5dee81a`.
+  The pinned file contains 36 forward gaps totalling 208 missing minutes;
   it has no duplicate or non-monotonic timestamps and is not described as
   complete or gap-free. The deep history
   matches the depth TradingView's own chart computes warmup over, so
