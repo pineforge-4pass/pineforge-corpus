@@ -1,6 +1,6 @@
 # PineForge Corpus Validation Report
 
-**Generated:** 2026-12-05 (UTC) — engine `e0add24a`, corpus `b78fde3`
+**Generated:** 2026-12-05 (UTC) — engine `e0add24a`, corpus `67bc940`
 
 All probes live under `corpus/validation/`; categories below are derived
 from each slug's leading hyphen-token (e.g. `ta-...`, `composite-...`).
