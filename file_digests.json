@@ -496,7 +496,7 @@
   "validation/input-source-runtime-override-high-01/generated.cpp": "24e781dea2334fa6b2b33ee6191e34595db401f4abfa2be785d222a2d0357df2",
   "validation/input-source-runtime-override-high-01/inputs.json": "fc0afb0ca3be8faca3fa1e3bcdb6d2d7433dcf80b9b5faf04d3e9bb1c25f156a",
   "validation/input-source-runtime-override-high-01/strategy.pine": "8686a2fdc884ff4264cd71691112a863e51719e0866db24d49d177d626889af1",
-  "validation/input-source-runtime-override-high-01/tv_trades.csv": "e1287f1b45d0af109d1940fee9a5a2340ee1b7b655c6001ce340b31d97dcf729",
+  "validation/input-source-runtime-override-high-01/tv_trades.csv": "b8a34af9a73adb3a0dc191da47c8566d772a41203b5b123bd501a8120b4e3d3a",
   "validation/input-source-subscript-hl2-01/README.md": "346f02528dc7871d4a17e23b2b99961548468c62f7b57279bb98e7b1e8ab5d31",
   "validation/input-source-subscript-hl2-01/engine_trades.csv": "9e0ecb69bad9f11d82560fb8b240f91111cdec485e7cb0d07dc035efa184bf63",
   "validation/input-source-subscript-hl2-01/generated.cpp": "e853b3cd950363c1f5664037372380b62266174b841ae9e17caee269f6d03cc9",
