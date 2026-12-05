@@ -3,6 +3,10 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#ifndef PINEFORGE_HAS_PINE_SAR
+#error "ta.sar requires the paired pineforge-engine Pine-layer adapter (PINEFORGE_HAS_PINE_SAR)"
+#endif
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -134,7 +138,7 @@ static inline std::string _pf_derive_country(const std::string& tickerid) {
 
 class GeneratedStrategy : public pineforge::source::PineStrategyHost {
 public:
-    ta::SAR _ta_sar_1;
+    pineforge::source::PineSar _ta_sar_1;
     std::vector<double> _precalc__ta_sar_1;
     bool _use_precalc = false;
     Series<double> _s_close;
@@ -480,7 +484,7 @@ public:
             _inputs_initialized_ = true;
         }
         if (!_ta_initialized_) {
-            _ta_sar_1 = ta::SAR(get_input_double("SAR start", 0.02), get_input_double("SAR increment", 0.02), get_input_double("SAR max AF", 0.2));
+            _ta_sar_1 = pineforge::source::PineSar(get_input_double("SAR start", 0.02), get_input_double("SAR increment", 0.02), get_input_double("SAR max AF", 0.2));
             _ta_initialized_ = true;
         }
         if (history_advances_new_bar()) sar_val.push((history_advances_new_bar() ? _ta_sar_1.compute(current_bar_.high, current_bar_.low, current_bar_.close) : _ta_sar_1.recompute(current_bar_.high, current_bar_.low, current_bar_.close)));
@@ -509,7 +513,7 @@ public:
 
         _precalc__ta_sar_1.resize(n);
 
-        _ta_sar_1 = ta::SAR(get_input_double("SAR start", 0.02), get_input_double("SAR increment", 0.02), get_input_double("SAR max AF", 0.2));
+        _ta_sar_1 = pineforge::source::PineSar(get_input_double("SAR start", 0.02), get_input_double("SAR increment", 0.02), get_input_double("SAR max AF", 0.2));
 
         _s_close.clear();
 
@@ -531,7 +535,7 @@ public:
             _precalc__ta_sar_1[i] = _ta_sar_1.compute(bars[i].high, bars[i].low, bars[i].close);
         }
 
-        _ta_sar_1 = ta::SAR(get_input_double("SAR start", 0.02), get_input_double("SAR increment", 0.02), get_input_double("SAR max AF", 0.2));
+        _ta_sar_1 = pineforge::source::PineSar(get_input_double("SAR start", 0.02), get_input_double("SAR increment", 0.02), get_input_double("SAR max AF", 0.2));
         _s_close.clear();
 
         _use_precalc = true;
@@ -686,6 +690,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":0,\"target\":\"short\"},{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":1,\"stop\":\"absent\"},{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":2,\"target\":\"long\"},{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"short\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":3,\"stop\":\"absent\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":1},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"current_bar_\",\"fill_report\",\"get_input_double\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_close\",\"strategy_entry\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

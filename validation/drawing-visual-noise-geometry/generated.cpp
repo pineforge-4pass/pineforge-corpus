@@ -3,6 +3,12 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#ifndef PINEFORGE_HAS_PINE_FIXED_LENGTH
+#error "generated code requires the paired pineforge-engine fixed-length adapters (PINEFORGE_HAS_PINE_FIXED_LENGTH)"
+#endif
+#include <pineforge/run_failure.hpp>
+#include <exception>
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -147,12 +153,11 @@ static std::string _pf_tv_decimal(double value, int min_fraction,
                                   int decimal_shift = 0) {
     if (std::isnan(value)) return "NaN";
     if (std::isinf(value)) return value < 0 ? "-Infinity" : "Infinity";
-    max_fraction = std::max(0, std::min(max_fraction, 15));
+    max_fraction = std::max(0, max_fraction);
     min_fraction = std::max(0, std::min(min_fraction, max_fraction));
 
-    // C++17's no-precision to_chars gives the shortest round-trip decimal
-    // spelling of this binary64 value. All subsequent scaling and rounding
-    // operate on its digits, never on a floating-point intermediate.
+    // The shortest round-trip spelling gives the decimal point and the
+    // digits for half-up rounding at the pattern's last place.
     char buffer[128];
     const auto converted = std::to_chars(buffer, buffer + sizeof buffer, value);
     if (converted.ec != std::errc{})
@@ -198,12 +203,29 @@ static std::string _pf_tv_decimal(double value, int min_fraction,
     }
 
     // The retained digits form an integer in units of 10^-max_fraction.
-    // The first discarded decimal digit decides a half-up tie exactly.
     std::string units;
     if (digits == "0") {
         units = "0";
     } else {
-        const int keep = decimal_point + max_fraction;
+        int keep = decimal_point + max_fraction;
+        // Wide patterns round the exact binary value to nearest at this
+        // many significant digits, leaving larger integer parts in full.
+        constexpr int significant_digits = 16;
+        if (keep > significant_digits && decimal_point < significant_digits) {
+            const auto rounded = std::to_chars(
+                buffer, buffer + sizeof buffer, value, std::chars_format::scientific,
+                significant_digits - 1);
+            if (rounded.ec != std::errc{})
+                _PF_ENGINE_INVARIANT("scientific conversion failed", std::runtime_error);
+            const auto e = std::find(buffer, rounded.ptr, 'e');
+            digits.assign(buffer + (negative ? 1 : 0), e);
+            digits.erase(1, 1);  // Scientific notation has one digit before the point.
+            const char* power = e + 1;
+            if (*power == '+') ++power;
+            int rounded_exponent = 0;
+            std::from_chars(power, rounded.ptr, rounded_exponent);
+            keep = 1 + rounded_exponent + decimal_shift + max_fraction;
+        }
         if (keep < 0) {
             units = "0";
         } else if (keep == 0) {
@@ -444,7 +466,7 @@ static inline std::string _pf_derive_country(const std::string& tickerid) {
 
 class GeneratedStrategy : public pineforge::source::PineStrategyHost {
 public:
-    ta::SMA _ta_sma_1;
+    pineforge::source::PineFixedSma _ta_sma_1;
     std::vector<double> _precalc__ta_sma_1;
     ta::Crossover _ta_crossover_2;
     ta::Crossunder _ta_crossunder_3;
@@ -836,7 +858,7 @@ public:
             _pf_drawing_set(pf_line_set_y2, _pf_lines_, lv, (double)(sma));
             pf_noop(lv, pine_color::new_color(pine_color::blue, [&](){ auto _pf_color_v = (50); using _pf_color_t = std::decay_t<decltype(_pf_color_v)>; if constexpr (std::is_same_v<_pf_color_t, bool>) return _pf_color_v ? 1 : 0; else return is_na(_pf_color_v) ? 100 : (int)_pf_color_v; }()));
             pf_noop(lv, 2);
-            pf_noop(lv, 0);
+            pf_noop(lv, std::string("dot"));
         }
         lbl = _pf_collect_labels_(pf_label_new(_pf_labels_, (int64_t)(pine_bar_index()), (double)(current_bar_.high), pine_str_tostring_tv(sma, std::string(), syminfo_mintick_), XLoc::bar_index, YLoc::price));
         _pf_drawing_set(pf_label_set_text, _pf_labels_, lbl, std::string("x"));
@@ -857,29 +879,39 @@ public:
 
         _precalc__ta_sma_1.resize(n);
 
-        _ta_sma_1 = ta::SMA(14);
+        _ta_sma_1 = pineforge::source::PineFixedSma(14);
 
 
-        for (int i = 0; i < n; ++i) {
-            if (_src_series_active_) {
-                const double _pc_o = bars[i].open;
-                const double _pc_h = bars[i].high;
-                const double _pc_l = bars[i].low;
-                const double _pc_c = bars[i].close;
-                const double _pc_v = bars[i].volume;
-                _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
-                _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
-                _src_hl2_.push((_pc_h + _pc_l) / 2.0);
-                _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
-                _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
-                _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+        try {
+            for (int i = 0; i < n; ++i) {
+                if (_src_series_active_) {
+                    const double _pc_o = bars[i].open;
+                    const double _pc_h = bars[i].high;
+                    const double _pc_l = bars[i].low;
+                    const double _pc_c = bars[i].close;
+                    const double _pc_v = bars[i].volume;
+                    _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
+                    _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
+                    _src_hl2_.push((_pc_h + _pc_l) / 2.0);
+                    _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
+                    _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
+                    _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+                }
+                _precalc__ta_sma_1[i] = _ta_sma_1.compute(bars[i].close);
             }
-            _precalc__ta_sma_1[i] = _ta_sma_1.compute(bars[i].close);
+            _use_precalc = true;
+        } catch (const std::exception& _pf_precalc_error) {
+            const auto* _pf_precalc_failure =
+                dynamic_cast<const pineforge::RunFailureInfo*>(&_pf_precalc_error);
+            if (!_pf_precalc_failure ||
+                _pf_precalc_failure->run_failure_code() !=
+                    pineforge::RunFailureCode::pine_invalid_argument) throw;
+            // The real bar path checks the length at the original call.
+            _precalc__ta_sma_1.clear();
         }
 
-        _ta_sma_1 = ta::SMA(14);
+        _ta_sma_1 = pineforge::source::PineFixedSma(14);
 
-        _use_precalc = true;
     }
 
 
@@ -1031,6 +1063,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"absent\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"close\",\"comment\":\"absent\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":1,\"target\":\"long\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":0},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"current_bar_\",\"fill_report\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"pine_bar_index\",\"prepare_script_run\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_close\",\"strategy_entry\",\"stream_phase_\",\"syminfo_mintick_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":100000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":0,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

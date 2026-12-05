@@ -3,6 +3,10 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#ifndef PINEFORGE_HAS_PINE_RCI
+#error "ta.rci requires the paired pineforge-engine Pine-layer adapter (PINEFORGE_HAS_PINE_RCI)"
+#endif
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -134,7 +138,7 @@ static inline std::string _pf_derive_country(const std::string& tickerid) {
 
 class GeneratedStrategy : public pineforge::source::PineStrategyHost {
 public:
-    ta::RCI _ta_rci_1;
+    pineforge::source::PineRci _ta_rci_1;
     std::vector<double> _precalc__ta_rci_1;
     ta::Crossover _ta_crossover_2;
     ta::Crossunder _ta_crossunder_3;
@@ -448,7 +452,7 @@ public:
 
         _precalc__ta_rci_1.resize(n);
 
-        _ta_rci_1 = ta::RCI(14);
+        _ta_rci_1 = pineforge::source::PineRci(14);
 
 
         for (int i = 0; i < n; ++i) {
@@ -468,7 +472,7 @@ public:
             _precalc__ta_rci_1[i] = _ta_rci_1.compute(bars[i].close);
         }
 
-        _ta_rci_1 = ta::RCI(14);
+        _ta_rci_1 = pineforge::source::PineRci(14);
 
         _use_precalc = true;
     }
@@ -622,6 +626,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"short\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":1,\"stop\":\"absent\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":1},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"current_bar_\",\"fill_report\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"snapshot_script_state\",\"strategy_entry\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

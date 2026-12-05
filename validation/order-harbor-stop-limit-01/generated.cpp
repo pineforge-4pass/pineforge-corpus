@@ -3,6 +3,12 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#ifndef PINEFORGE_HAS_PINE_FIXED_LENGTH
+#error "generated code requires the paired pineforge-engine fixed-length adapters (PINEFORGE_HAS_PINE_FIXED_LENGTH)"
+#endif
+#include <pineforge/run_failure.hpp>
+#include <exception>
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -134,20 +140,23 @@ static inline std::string _pf_derive_country(const std::string& tickerid) {
 
 class GeneratedStrategy : public pineforge::source::PineStrategyHost {
 public:
-    ta::ATR _ta_atr_1;
+    pineforge::source::PineFixedAtr _ta_atr_1;
     std::vector<double> _precalc__ta_atr_1;
-    ta::Highest _ta_highest_2;
+    pineforge::source::PineFixedHighest _ta_highest_2;
     std::vector<double> _precalc__ta_highest_2;
-    ta::Highest _ta_highest_3;
+    pineforge::source::PineFixedHighest _ta_highest_3;
     std::vector<double> _precalc__ta_highest_3;
-    ta::Lowest _ta_lowest_4;
+    pineforge::source::PineFixedLowest _ta_lowest_4;
     std::vector<double> _precalc__ta_lowest_4;
     bool _use_precalc = false;
     int fillBar;
     Series<double> _strat_position_size;
     Series<double> _hist_call_1;
+    int _pf_hist_bar_hist_call_1 = -1;
     Series<double> _hist_call_2;
+    int _pf_hist_bar_hist_call_2 = -1;
     Series<double> _hist_call_3;
+    int _pf_hist_bar_hist_call_3 = -1;
     int harborLength = 0;
     int atrLength = 0;
     double activationAtr = 0.0;
@@ -172,23 +181,26 @@ public:
         decltype(GeneratedStrategy::fillBar) _pf_value_4;
         decltype(GeneratedStrategy::_strat_position_size) _pf_value_5;
         decltype(GeneratedStrategy::_hist_call_1) _pf_value_6;
-        decltype(GeneratedStrategy::_hist_call_2) _pf_value_7;
-        decltype(GeneratedStrategy::_hist_call_3) _pf_value_8;
-        decltype(GeneratedStrategy::harborLength) _pf_value_9;
-        decltype(GeneratedStrategy::atrLength) _pf_value_10;
-        decltype(GeneratedStrategy::activationAtr) _pf_value_11;
-        decltype(GeneratedStrategy::limitAtr) _pf_value_12;
-        decltype(GeneratedStrategy::stopAtr) _pf_value_13;
-        decltype(GeneratedStrategy::maximumBars) _pf_value_14;
-        decltype(GeneratedStrategy::atrValue) _pf_value_15;
-        decltype(GeneratedStrategy::rangeHigh) _pf_value_16;
-        decltype(GeneratedStrategy::rangeMid) _pf_value_17;
-        decltype(GeneratedStrategy::activationPrice) _pf_value_18;
-        decltype(GeneratedStrategy::limitPrice) _pf_value_19;
-        decltype(GeneratedStrategy::validSetup) _pf_value_20;
-        decltype(GeneratedStrategy::_var_initialized) _pf_value_21;
-        decltype(GeneratedStrategy::_ta_initialized_) _pf_value_22;
-        decltype(GeneratedStrategy::_inputs_initialized_) _pf_value_23;
+        decltype(GeneratedStrategy::_pf_hist_bar_hist_call_1) _pf_value_7;
+        decltype(GeneratedStrategy::_hist_call_2) _pf_value_8;
+        decltype(GeneratedStrategy::_pf_hist_bar_hist_call_2) _pf_value_9;
+        decltype(GeneratedStrategy::_hist_call_3) _pf_value_10;
+        decltype(GeneratedStrategy::_pf_hist_bar_hist_call_3) _pf_value_11;
+        decltype(GeneratedStrategy::harborLength) _pf_value_12;
+        decltype(GeneratedStrategy::atrLength) _pf_value_13;
+        decltype(GeneratedStrategy::activationAtr) _pf_value_14;
+        decltype(GeneratedStrategy::limitAtr) _pf_value_15;
+        decltype(GeneratedStrategy::stopAtr) _pf_value_16;
+        decltype(GeneratedStrategy::maximumBars) _pf_value_17;
+        decltype(GeneratedStrategy::atrValue) _pf_value_18;
+        decltype(GeneratedStrategy::rangeHigh) _pf_value_19;
+        decltype(GeneratedStrategy::rangeMid) _pf_value_20;
+        decltype(GeneratedStrategy::activationPrice) _pf_value_21;
+        decltype(GeneratedStrategy::limitPrice) _pf_value_22;
+        decltype(GeneratedStrategy::validSetup) _pf_value_23;
+        decltype(GeneratedStrategy::_var_initialized) _pf_value_24;
+        decltype(GeneratedStrategy::_ta_initialized_) _pf_value_25;
+        decltype(GeneratedStrategy::_inputs_initialized_) _pf_value_26;
     };
     static_assert(std::is_copy_constructible_v<_PFScriptState>, "generated Pine state must be deep-copy constructible");
     static_assert(std::is_copy_assignable_v<_PFScriptState>, "generated Pine state must be deep-copy assignable");
@@ -203,8 +215,11 @@ public:
             fillBar,
             _strat_position_size,
             _hist_call_1,
+            _pf_hist_bar_hist_call_1,
             _hist_call_2,
+            _pf_hist_bar_hist_call_2,
             _hist_call_3,
+            _pf_hist_bar_hist_call_3,
             harborLength,
             atrLength,
             activationAtr,
@@ -232,23 +247,26 @@ public:
         this->fillBar = _pf_script_state_checkpoint_->_pf_value_4;
         this->_strat_position_size = _pf_script_state_checkpoint_->_pf_value_5;
         this->_hist_call_1 = _pf_script_state_checkpoint_->_pf_value_6;
-        this->_hist_call_2 = _pf_script_state_checkpoint_->_pf_value_7;
-        this->_hist_call_3 = _pf_script_state_checkpoint_->_pf_value_8;
-        this->harborLength = _pf_script_state_checkpoint_->_pf_value_9;
-        this->atrLength = _pf_script_state_checkpoint_->_pf_value_10;
-        this->activationAtr = _pf_script_state_checkpoint_->_pf_value_11;
-        this->limitAtr = _pf_script_state_checkpoint_->_pf_value_12;
-        this->stopAtr = _pf_script_state_checkpoint_->_pf_value_13;
-        this->maximumBars = _pf_script_state_checkpoint_->_pf_value_14;
-        this->atrValue = _pf_script_state_checkpoint_->_pf_value_15;
-        this->rangeHigh = _pf_script_state_checkpoint_->_pf_value_16;
-        this->rangeMid = _pf_script_state_checkpoint_->_pf_value_17;
-        this->activationPrice = _pf_script_state_checkpoint_->_pf_value_18;
-        this->limitPrice = _pf_script_state_checkpoint_->_pf_value_19;
-        this->validSetup = _pf_script_state_checkpoint_->_pf_value_20;
-        this->_var_initialized = _pf_script_state_checkpoint_->_pf_value_21;
-        this->_ta_initialized_ = _pf_script_state_checkpoint_->_pf_value_22;
-        this->_inputs_initialized_ = _pf_script_state_checkpoint_->_pf_value_23;
+        this->_pf_hist_bar_hist_call_1 = _pf_script_state_checkpoint_->_pf_value_7;
+        this->_hist_call_2 = _pf_script_state_checkpoint_->_pf_value_8;
+        this->_pf_hist_bar_hist_call_2 = _pf_script_state_checkpoint_->_pf_value_9;
+        this->_hist_call_3 = _pf_script_state_checkpoint_->_pf_value_10;
+        this->_pf_hist_bar_hist_call_3 = _pf_script_state_checkpoint_->_pf_value_11;
+        this->harborLength = _pf_script_state_checkpoint_->_pf_value_12;
+        this->atrLength = _pf_script_state_checkpoint_->_pf_value_13;
+        this->activationAtr = _pf_script_state_checkpoint_->_pf_value_14;
+        this->limitAtr = _pf_script_state_checkpoint_->_pf_value_15;
+        this->stopAtr = _pf_script_state_checkpoint_->_pf_value_16;
+        this->maximumBars = _pf_script_state_checkpoint_->_pf_value_17;
+        this->atrValue = _pf_script_state_checkpoint_->_pf_value_18;
+        this->rangeHigh = _pf_script_state_checkpoint_->_pf_value_19;
+        this->rangeMid = _pf_script_state_checkpoint_->_pf_value_20;
+        this->activationPrice = _pf_script_state_checkpoint_->_pf_value_21;
+        this->limitPrice = _pf_script_state_checkpoint_->_pf_value_22;
+        this->validSetup = _pf_script_state_checkpoint_->_pf_value_23;
+        this->_var_initialized = _pf_script_state_checkpoint_->_pf_value_24;
+        this->_ta_initialized_ = _pf_script_state_checkpoint_->_pf_value_25;
+        this->_inputs_initialized_ = _pf_script_state_checkpoint_->_pf_value_26;
     }
 
     void commit_script_state() override {
@@ -529,8 +547,11 @@ public:
         this->fillBar = decltype(this->fillBar)(na<int>());
         this->_strat_position_size = decltype(this->_strat_position_size){};
         this->_hist_call_1 = decltype(this->_hist_call_1){};
+        this->_pf_hist_bar_hist_call_1 = -1;
         this->_hist_call_2 = decltype(this->_hist_call_2){};
+        this->_pf_hist_bar_hist_call_2 = -1;
         this->_hist_call_3 = decltype(this->_hist_call_3){};
+        this->_pf_hist_bar_hist_call_3 = -1;
         this->harborLength = 0;
         this->atrLength = 0;
         this->activationAtr = 0.0;
@@ -551,8 +572,11 @@ public:
 
     void on_source_bar(const Bar& bar) override {
         if (history_advances_new_bar() && bar_index_ == 0) _hist_call_1.clear();
+        if (history_advances_new_bar() && bar_index_ == 0) _pf_hist_bar_hist_call_1 = -1;
         if (history_advances_new_bar() && bar_index_ == 0) _hist_call_2.clear();
+        if (history_advances_new_bar() && bar_index_ == 0) _pf_hist_bar_hist_call_2 = -1;
         if (history_advances_new_bar() && bar_index_ == 0) _hist_call_3.clear();
+        if (history_advances_new_bar() && bar_index_ == 0) _pf_hist_bar_hist_call_3 = -1;
         if (history_advances_new_bar()) _strat_position_size.push(signed_position_size());
         else _strat_position_size.update(signed_position_size());
         if (!_inputs_initialized_) {
@@ -569,15 +593,15 @@ public:
         } else {
         }
         if (!_ta_initialized_) {
-            _ta_atr_1 = ta::ATR(get_input_int("ATR Length", 14));
-            _ta_highest_2 = ta::Highest(get_input_int("Harbor Range", 35));
-            _ta_highest_3 = ta::Highest(get_input_int("Harbor Range", 35));
-            _ta_lowest_4 = ta::Lowest(get_input_int("Harbor Range", 35));
+            _ta_atr_1 = pineforge::source::PineFixedAtr(get_input_int("ATR Length", 14));
+            _ta_highest_2 = pineforge::source::PineFixedHighest(get_input_int("Harbor Range", 35));
+            _ta_highest_3 = pineforge::source::PineFixedHighest(get_input_int("Harbor Range", 35));
+            _ta_lowest_4 = pineforge::source::PineFixedLowest(get_input_int("Harbor Range", 35));
             _ta_initialized_ = true;
         }
         atrValue = (history_advances_new_bar() ? _ta_atr_1.compute(current_bar_.high, current_bar_.low, current_bar_.close, prev_chart_close()) : _ta_atr_1.recompute(current_bar_.high, current_bar_.low, current_bar_.close, prev_chart_close()));
-        rangeHigh = ([&]() -> double { if (_use_precalc) { auto _pf_hist_offset_raw = (1); if (is_na(_pf_hist_offset_raw)) return na<double>(); long double _pf_hist_offset_numeric = static_cast<long double>(_pf_hist_offset_raw); if (bar_index_ < 0 || _pf_hist_offset_numeric < 0.0L || _pf_hist_offset_numeric > static_cast<long double>(bar_index_)) return na<double>(); std::size_t _pf_hist_offset = static_cast<std::size_t>(_pf_hist_offset_numeric); std::size_t _pf_hist_bar = static_cast<std::size_t>(bar_index_) - _pf_hist_offset; if (_pf_hist_bar >= _precalc__ta_highest_2.size()) return na<double>(); return _precalc__ta_highest_2[(std::size_t)_pf_hist_bar]; } double _hv = ((_use_precalc ? _precalc__ta_highest_2[bar_index_] : (history_advances_new_bar() ? _ta_highest_2.compute(current_bar_.high) : _ta_highest_2.recompute(current_bar_.high)))); if (history_advances_new_bar()) _hist_call_1.push(_hv); else _hist_call_1.update(_hv); return _hist_call_1[(int)(1)]; }());
-        rangeMid = ((double)((([&]() -> double { if (_use_precalc) { auto _pf_hist_offset_raw = (1); if (is_na(_pf_hist_offset_raw)) return na<double>(); long double _pf_hist_offset_numeric = static_cast<long double>(_pf_hist_offset_raw); if (bar_index_ < 0 || _pf_hist_offset_numeric < 0.0L || _pf_hist_offset_numeric > static_cast<long double>(bar_index_)) return na<double>(); std::size_t _pf_hist_offset = static_cast<std::size_t>(_pf_hist_offset_numeric); std::size_t _pf_hist_bar = static_cast<std::size_t>(bar_index_) - _pf_hist_offset; if (_pf_hist_bar >= _precalc__ta_highest_3.size()) return na<double>(); return _precalc__ta_highest_3[(std::size_t)_pf_hist_bar]; } double _hv = ((_use_precalc ? _precalc__ta_highest_3[bar_index_] : (history_advances_new_bar() ? _ta_highest_3.compute(current_bar_.high) : _ta_highest_3.recompute(current_bar_.high)))); if (history_advances_new_bar()) _hist_call_2.push(_hv); else _hist_call_2.update(_hv); return _hist_call_2[(int)(1)]; }()) + ([&]() -> double { if (_use_precalc) { auto _pf_hist_offset_raw = (1); if (is_na(_pf_hist_offset_raw)) return na<double>(); long double _pf_hist_offset_numeric = static_cast<long double>(_pf_hist_offset_raw); if (bar_index_ < 0 || _pf_hist_offset_numeric < 0.0L || _pf_hist_offset_numeric > static_cast<long double>(bar_index_)) return na<double>(); std::size_t _pf_hist_offset = static_cast<std::size_t>(_pf_hist_offset_numeric); std::size_t _pf_hist_bar = static_cast<std::size_t>(bar_index_) - _pf_hist_offset; if (_pf_hist_bar >= _precalc__ta_lowest_4.size()) return na<double>(); return _precalc__ta_lowest_4[(std::size_t)_pf_hist_bar]; } double _hv = ((_use_precalc ? _precalc__ta_lowest_4[bar_index_] : (history_advances_new_bar() ? _ta_lowest_4.compute(current_bar_.low) : _ta_lowest_4.recompute(current_bar_.low)))); if (history_advances_new_bar()) _hist_call_3.push(_hv); else _hist_call_3.update(_hv); return _hist_call_3[(int)(1)]; }()))) / (double)(2.0));
+        rangeHigh = ([&]() -> double { if (_use_precalc) { auto _pf_hist_offset_raw = (1); if (is_na(_pf_hist_offset_raw)) return na<double>(); long double _pf_hist_offset_numeric = static_cast<long double>(_pf_hist_offset_raw); if (bar_index_ < 0 || _pf_hist_offset_numeric < 0.0L || _pf_hist_offset_numeric > static_cast<long double>(bar_index_)) return na<double>(); std::size_t _pf_hist_offset = static_cast<std::size_t>(_pf_hist_offset_numeric); std::size_t _pf_hist_bar = static_cast<std::size_t>(bar_index_) - _pf_hist_offset; if (_pf_hist_bar >= _precalc__ta_highest_2.size()) return na<double>(); return _precalc__ta_highest_2[(std::size_t)_pf_hist_bar]; } double _hv = ((_use_precalc ? _precalc__ta_highest_2[bar_index_] : (history_advances_new_bar() ? _ta_highest_2.compute(current_bar_.high) : _ta_highest_2.recompute(current_bar_.high)))); if (history_advances_new_bar() && _pf_hist_bar_hist_call_1 != bar_index_) _hist_call_1.push(_hv); else _hist_call_1.update(_hv); _pf_hist_bar_hist_call_1 = bar_index_; return _hist_call_1[(int)(1)]; }());
+        rangeMid = ((double)((([&]() -> double { if (_use_precalc) { auto _pf_hist_offset_raw = (1); if (is_na(_pf_hist_offset_raw)) return na<double>(); long double _pf_hist_offset_numeric = static_cast<long double>(_pf_hist_offset_raw); if (bar_index_ < 0 || _pf_hist_offset_numeric < 0.0L || _pf_hist_offset_numeric > static_cast<long double>(bar_index_)) return na<double>(); std::size_t _pf_hist_offset = static_cast<std::size_t>(_pf_hist_offset_numeric); std::size_t _pf_hist_bar = static_cast<std::size_t>(bar_index_) - _pf_hist_offset; if (_pf_hist_bar >= _precalc__ta_highest_3.size()) return na<double>(); return _precalc__ta_highest_3[(std::size_t)_pf_hist_bar]; } double _hv = ((_use_precalc ? _precalc__ta_highest_3[bar_index_] : (history_advances_new_bar() ? _ta_highest_3.compute(current_bar_.high) : _ta_highest_3.recompute(current_bar_.high)))); if (history_advances_new_bar() && _pf_hist_bar_hist_call_2 != bar_index_) _hist_call_2.push(_hv); else _hist_call_2.update(_hv); _pf_hist_bar_hist_call_2 = bar_index_; return _hist_call_2[(int)(1)]; }()) + ([&]() -> double { if (_use_precalc) { auto _pf_hist_offset_raw = (1); if (is_na(_pf_hist_offset_raw)) return na<double>(); long double _pf_hist_offset_numeric = static_cast<long double>(_pf_hist_offset_raw); if (bar_index_ < 0 || _pf_hist_offset_numeric < 0.0L || _pf_hist_offset_numeric > static_cast<long double>(bar_index_)) return na<double>(); std::size_t _pf_hist_offset = static_cast<std::size_t>(_pf_hist_offset_numeric); std::size_t _pf_hist_bar = static_cast<std::size_t>(bar_index_) - _pf_hist_offset; if (_pf_hist_bar >= _precalc__ta_lowest_4.size()) return na<double>(); return _precalc__ta_lowest_4[(std::size_t)_pf_hist_bar]; } double _hv = ((_use_precalc ? _precalc__ta_lowest_4[bar_index_] : (history_advances_new_bar() ? _ta_lowest_4.compute(current_bar_.low) : _ta_lowest_4.recompute(current_bar_.low)))); if (history_advances_new_bar() && _pf_hist_bar_hist_call_3 != bar_index_) _hist_call_3.push(_hv); else _hist_call_3.update(_hv); _pf_hist_bar_hist_call_3 = bar_index_; return _hist_call_3[(int)(1)]; }()))) / (double)(2.0));
         activationPrice = (rangeHigh + (atrValue * activationAtr));
         limitPrice = (activationPrice + (atrValue * limitAtr));
         validSetup = (([&]{ auto _pna_l = (current_bar_.close); auto _pna_r = (rangeMid); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) && !_pfc_eq); }()) && ([&]{ auto _pna_l = (current_bar_.close); auto _pna_r = (activationPrice); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l < _pfc_r) && !_pfc_eq); }()));
@@ -595,7 +619,7 @@ public:
         }
         if (([&]{ auto _pna_l = (signed_position_size()); auto _pna_r = (0); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) && !_pfc_eq); }())) {
             strategy_exit(std::string("Harbor Guard"), std::string("Harbor Breakout"), na<double>(), ((signed_position_size() == 0.0 ? na<double>() : position_entry_price_) - (atrValue * stopAtr)), na<double>(), na<double>(), na<double>(), 100.0, "", na<double>(), "", na<double>(), na<double>());
-            if ((!(is_na(fillBar)) && ([&]{ auto _pna_l = ((pine_bar_index() - fillBar)); auto _pna_r = (maximumBars); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) || _pfc_eq); }()))) {
+            if ((!(is_na(fillBar)) && ([&]{ auto _pna_l = (([&]() { auto _pna_l = (pine_bar_index()); auto _pna_r = (fillBar); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l - _pna_r))>, int64_t, decltype((_pna_l - _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) - static_cast<_pf_val_t>(_pna_r)); }())); auto _pna_r = (maximumBars); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) || _pfc_eq); }()))) {
                 strategy_close(std::string("Harbor Breakout"), std::string("Harbor time limit"), na<double>(), na<double>(), false, 188978561047ULL);
             }
         }
@@ -610,38 +634,51 @@ public:
         _precalc__ta_highest_3.resize(n);
         _precalc__ta_lowest_4.resize(n);
 
-        _ta_atr_1 = ta::ATR(get_input_int("ATR Length", 14));
-        _ta_highest_2 = ta::Highest(get_input_int("Harbor Range", 35));
-        _ta_highest_3 = ta::Highest(get_input_int("Harbor Range", 35));
-        _ta_lowest_4 = ta::Lowest(get_input_int("Harbor Range", 35));
+        _ta_atr_1 = pineforge::source::PineFixedAtr(get_input_int("ATR Length", 14));
+        _ta_highest_2 = pineforge::source::PineFixedHighest(get_input_int("Harbor Range", 35));
+        _ta_highest_3 = pineforge::source::PineFixedHighest(get_input_int("Harbor Range", 35));
+        _ta_lowest_4 = pineforge::source::PineFixedLowest(get_input_int("Harbor Range", 35));
 
 
-        for (int i = 0; i < n; ++i) {
-            if (_src_series_active_) {
-                const double _pc_o = bars[i].open;
-                const double _pc_h = bars[i].high;
-                const double _pc_l = bars[i].low;
-                const double _pc_c = bars[i].close;
-                const double _pc_v = bars[i].volume;
-                _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
-                _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
-                _src_hl2_.push((_pc_h + _pc_l) / 2.0);
-                _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
-                _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
-                _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+        try {
+            for (int i = 0; i < n; ++i) {
+                if (_src_series_active_) {
+                    const double _pc_o = bars[i].open;
+                    const double _pc_h = bars[i].high;
+                    const double _pc_l = bars[i].low;
+                    const double _pc_c = bars[i].close;
+                    const double _pc_v = bars[i].volume;
+                    _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
+                    _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
+                    _src_hl2_.push((_pc_h + _pc_l) / 2.0);
+                    _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
+                    _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
+                    _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+                }
+                _precalc__ta_atr_1[i] = _ta_atr_1.compute(bars[i].high, bars[i].low, bars[i].close, (i > 0 ? bars[i - 1].close : na<double>()));
+                _precalc__ta_highest_2[i] = _ta_highest_2.compute(bars[i].high);
+                _precalc__ta_highest_3[i] = _ta_highest_3.compute(bars[i].high);
+                _precalc__ta_lowest_4[i] = _ta_lowest_4.compute(bars[i].low);
             }
-            _precalc__ta_atr_1[i] = _ta_atr_1.compute(bars[i].high, bars[i].low, bars[i].close, (i > 0 ? bars[i - 1].close : na<double>()));
-            _precalc__ta_highest_2[i] = _ta_highest_2.compute(bars[i].high);
-            _precalc__ta_highest_3[i] = _ta_highest_3.compute(bars[i].high);
-            _precalc__ta_lowest_4[i] = _ta_lowest_4.compute(bars[i].low);
+            _use_precalc = true;
+        } catch (const std::exception& _pf_precalc_error) {
+            const auto* _pf_precalc_failure =
+                dynamic_cast<const pineforge::RunFailureInfo*>(&_pf_precalc_error);
+            if (!_pf_precalc_failure ||
+                _pf_precalc_failure->run_failure_code() !=
+                    pineforge::RunFailureCode::pine_invalid_argument) throw;
+            // The real bar path checks the length at the original call.
+            _precalc__ta_atr_1.clear();
+            _precalc__ta_highest_2.clear();
+            _precalc__ta_highest_3.clear();
+            _precalc__ta_lowest_4.clear();
         }
 
-        _ta_atr_1 = ta::ATR(get_input_int("ATR Length", 14));
-        _ta_highest_2 = ta::Highest(get_input_int("Harbor Range", 35));
-        _ta_highest_3 = ta::Highest(get_input_int("Harbor Range", 35));
-        _ta_lowest_4 = ta::Lowest(get_input_int("Harbor Range", 35));
+        _ta_atr_1 = pineforge::source::PineFixedAtr(get_input_int("ATR Length", 14));
+        _ta_highest_2 = pineforge::source::PineFixedHighest(get_input_int("Harbor Range", 35));
+        _ta_highest_3 = pineforge::source::PineFixedHighest(get_input_int("Harbor Range", 35));
+        _ta_lowest_4 = pineforge::source::PineFixedLowest(get_input_int("Harbor Range", 35));
 
-        _use_precalc = true;
     }
 
 
@@ -793,6 +830,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"absent\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"maybe_na\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"maybe_na\"},{\"call\":\"cancel\",\"context\":\"straight\",\"id\":\"literal\",\"site\":1,\"target\":\"long\"},{\"call\":\"exit\",\"comment\":\"absent\",\"context\":\"straight\",\"form\":\"levels\",\"from_entry\":\"named\",\"id\":\"literal\",\"limit\":\"absent\",\"loss_ticks\":\"absent\",\"oca_name\":\"absent\",\"order\":\"after\",\"profit_ticks\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":2,\"stop\":\"maybe_na\",\"target\":\"long\",\"trail_offset\":\"absent\",\"trail_points\":\"absent\",\"trail_price\":\"absent\"},{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":3,\"target\":\"long\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":0},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"bar_index_\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"current_bar_\",\"fill_report\",\"get_input_double\",\"get_input_int\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"pine_bar_index\",\"position_entry_price_\",\"prepare_script_run\",\"prev_chart_close\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_cancel\",\"strategy_close\",\"strategy_entry\",\"strategy_exit\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.05,\"default_qty_type\":\"percent_of_equity\",\"default_qty_value\":5.0,\"initial_capital\":100000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":0,\"slippage\":1},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

@@ -513,9 +513,9 @@ public:
             _ta_initialized_ = true;
         }
         auto _result__ta_bb_1 = (history_advances_new_bar() ? _ta_bb_1.compute(current_bar_.close) : _ta_bb_1.recompute(current_bar_.close));
-        double basis = _result__ta_bb_1.middle;
-        double upperBand = _result__ta_bb_1.upper;
-        double lowerBand = _result__ta_bb_1.lower;
+        basis = _result__ta_bb_1.middle;
+        upperBand = _result__ta_bb_1.upper;
+        lowerBand = _result__ta_bb_1.lower;
         deviation = (history_advances_new_bar() ? _ta_stdev_2.compute(current_bar_.close) : _ta_stdev_2.recompute(current_bar_.close));
         reentry = (history_advances_new_bar() ? _ta_crossover_3.compute(current_bar_.close, lowerBand) : _ta_crossover_3.recompute(current_bar_.close, lowerBand));
         if (([&](){ auto _pf_bool_v = (reentry); using _pf_bool_t = std::decay_t<decltype(_pf_bool_v)>; if constexpr (std::is_same_v<_pf_bool_t, bool>) { return _pf_bool_v; } else if constexpr (std::is_floating_point_v<_pf_bool_t> || std::is_integral_v<_pf_bool_t>) { return is_na(_pf_bool_v) ? false : (_pf_bool_v != 0); } else { return static_cast<bool>(_pf_bool_v); } }() && ([&]{ auto _pna_l = (current_bar_.close); auto _pna_r = (basis); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l < _pfc_r) && !_pfc_eq); }()))) {
@@ -712,6 +712,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"absent\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"exit\",\"comment\":\"absent\",\"context\":\"straight\",\"form\":\"levels\",\"from_entry\":\"named\",\"id\":\"literal\",\"limit\":\"maybe_na\",\"loss_ticks\":\"absent\",\"oca_name\":\"absent\",\"order\":\"after\",\"profit_ticks\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":1,\"stop\":\"maybe_na\",\"target\":\"long\",\"trail_offset\":\"absent\",\"trail_points\":\"absent\",\"trail_price\":\"absent\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":0},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"current_bar_\",\"fill_report\",\"get_input_double\",\"get_input_int\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"position_entry_price_\",\"prepare_script_run\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_entry\",\"strategy_exit\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.05,\"default_qty_type\":\"percent_of_equity\",\"default_qty_value\":5.0,\"initial_capital\":100000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":0,\"slippage\":1},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

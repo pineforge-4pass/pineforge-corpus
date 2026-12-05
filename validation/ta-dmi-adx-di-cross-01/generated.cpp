@@ -3,6 +3,12 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#ifndef PINEFORGE_HAS_PINE_FIXED_LENGTH
+#error "generated code requires the paired pineforge-engine fixed-length adapters (PINEFORGE_HAS_PINE_FIXED_LENGTH)"
+#endif
+#include <pineforge/run_failure.hpp>
+#include <exception>
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -134,7 +140,7 @@ static inline std::string _pf_derive_country(const std::string& tickerid) {
 
 class GeneratedStrategy : public pineforge::source::PineStrategyHost {
 public:
-    ta::DMI _ta_dmi_1;
+    pineforge::source::PineFixedDmi _ta_dmi_1;
     std::vector<ta::DMIResult> _precalc__ta_dmi_1;
     ta::Crossover _ta_crossover_2;
     ta::Crossunder _ta_crossunder_3;
@@ -483,13 +489,13 @@ public:
             _inputs_initialized_ = true;
         }
         if (!_ta_initialized_) {
-            _ta_dmi_1 = ta::DMI(get_input_int("DI Length", 14), get_input_int("ADX Smoothing", 14));
+            _ta_dmi_1 = pineforge::source::PineFixedDmi(get_input_int("DI Length", 14), get_input_int("ADX Smoothing", 14));
             _ta_initialized_ = true;
         }
         auto _result__ta_dmi_1 = (history_advances_new_bar() ? _ta_dmi_1.compute(current_bar_.high, current_bar_.low, current_bar_.close) : _ta_dmi_1.recompute(current_bar_.high, current_bar_.low, current_bar_.close));
-        double diPlus = _result__ta_dmi_1.diplus;
-        double diMinus = _result__ta_dmi_1.diminus;
-        double adxVal = _result__ta_dmi_1.adx;
+        diPlus = _result__ta_dmi_1.diplus;
+        diMinus = _result__ta_dmi_1.diminus;
+        adxVal = _result__ta_dmi_1.adx;
         bullCross = (history_advances_new_bar() ? _ta_crossover_2.compute(diPlus, diMinus) : _ta_crossover_2.recompute(diPlus, diMinus));
         bearCross = (history_advances_new_bar() ? _ta_crossunder_3.compute(diPlus, diMinus) : _ta_crossunder_3.recompute(diPlus, diMinus));
         if ([&](){ auto _pf_bool_v = (bullCross); using _pf_bool_t = std::decay_t<decltype(_pf_bool_v)>; if constexpr (std::is_same_v<_pf_bool_t, bool>) { return _pf_bool_v; } else if constexpr (std::is_floating_point_v<_pf_bool_t> || std::is_integral_v<_pf_bool_t>) { return is_na(_pf_bool_v) ? false : (_pf_bool_v != 0); } else { return static_cast<bool>(_pf_bool_v); } }()) {
@@ -506,29 +512,39 @@ public:
 
         _precalc__ta_dmi_1.resize(n);
 
-        _ta_dmi_1 = ta::DMI(get_input_int("DI Length", 14), get_input_int("ADX Smoothing", 14));
+        _ta_dmi_1 = pineforge::source::PineFixedDmi(get_input_int("DI Length", 14), get_input_int("ADX Smoothing", 14));
 
 
-        for (int i = 0; i < n; ++i) {
-            if (_src_series_active_) {
-                const double _pc_o = bars[i].open;
-                const double _pc_h = bars[i].high;
-                const double _pc_l = bars[i].low;
-                const double _pc_c = bars[i].close;
-                const double _pc_v = bars[i].volume;
-                _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
-                _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
-                _src_hl2_.push((_pc_h + _pc_l) / 2.0);
-                _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
-                _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
-                _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+        try {
+            for (int i = 0; i < n; ++i) {
+                if (_src_series_active_) {
+                    const double _pc_o = bars[i].open;
+                    const double _pc_h = bars[i].high;
+                    const double _pc_l = bars[i].low;
+                    const double _pc_c = bars[i].close;
+                    const double _pc_v = bars[i].volume;
+                    _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
+                    _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
+                    _src_hl2_.push((_pc_h + _pc_l) / 2.0);
+                    _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
+                    _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
+                    _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+                }
+                _precalc__ta_dmi_1[i] = _ta_dmi_1.compute(bars[i].high, bars[i].low, bars[i].close);
             }
-            _precalc__ta_dmi_1[i] = _ta_dmi_1.compute(bars[i].high, bars[i].low, bars[i].close);
+            _use_precalc = true;
+        } catch (const std::exception& _pf_precalc_error) {
+            const auto* _pf_precalc_failure =
+                dynamic_cast<const pineforge::RunFailureInfo*>(&_pf_precalc_error);
+            if (!_pf_precalc_failure ||
+                _pf_precalc_failure->run_failure_code() !=
+                    pineforge::RunFailureCode::pine_invalid_argument) throw;
+            // The real bar path checks the length at the original call.
+            _precalc__ta_dmi_1.clear();
         }
 
-        _ta_dmi_1 = ta::DMI(get_input_int("DI Length", 14), get_input_int("ADX Smoothing", 14));
+        _ta_dmi_1 = pineforge::source::PineFixedDmi(get_input_int("DI Length", 14), get_input_int("ADX Smoothing", 14));
 
-        _use_precalc = true;
     }
 
 
@@ -680,6 +696,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"absent\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"entry\",\"comment\":\"absent\",\"context\":\"straight\",\"direction\":\"short\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":1,\"stop\":\"absent\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":1},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"current_bar_\",\"fill_report\",\"get_input_int\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"snapshot_script_state\",\"strategy_entry\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

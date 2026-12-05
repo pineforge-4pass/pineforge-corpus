@@ -3,6 +3,12 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#ifndef PINEFORGE_HAS_PINE_FIXED_LENGTH
+#error "generated code requires the paired pineforge-engine fixed-length adapters (PINEFORGE_HAS_PINE_FIXED_LENGTH)"
+#endif
+#include <pineforge/run_failure.hpp>
+#include <exception>
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -178,17 +184,17 @@ public:
     std::vector<double> _precalc__ta_pivothigh_1;
     ta::PivotLow _ta_pivotlow_2;
     std::vector<double> _precalc__ta_pivotlow_2;
-    ta::EMA _ta_ema_3;
+    pineforge::source::PineEma _ta_ema_3;
     std::vector<double> _precalc__ta_ema_3;
-    ta::EMA _ta_ema_4;
+    pineforge::source::PineEma _ta_ema_4;
     std::vector<double> _precalc__ta_ema_4;
-    ta::EMA _ta_ema_5;
+    pineforge::source::PineEma _ta_ema_5;
     std::vector<double> _precalc__ta_ema_5;
-    ta::RSI _ta_rsi_6;
+    pineforge::source::PineFixedRsi _ta_rsi_6;
     std::vector<double> _precalc__ta_rsi_6;
-    ta::Highest _ta_highest_7;
+    pineforge::source::PineFixedHighest _ta_highest_7;
     std::vector<double> _precalc__ta_highest_7;
-    ta::Lowest _ta_lowest_8;
+    pineforge::source::PineFixedLowest _ta_lowest_8;
     std::vector<double> _precalc__ta_lowest_8;
     bool _use_precalc = false;
     double last_ph;
@@ -817,12 +823,12 @@ public:
         if (!_ta_initialized_) {
             _ta_pivothigh_1 = ta::PivotHigh(get_input_int("Pivot strength", 5), get_input_int("Pivot strength", 5));
             _ta_pivotlow_2 = ta::PivotLow(get_input_int("Pivot strength", 5), get_input_int("Pivot strength", 5));
-            _ta_ema_3 = ta::EMA(get_input_int("EMA fast", 21));
-            _ta_ema_4 = ta::EMA(get_input_int("EMA mid", 55));
-            _ta_ema_5 = ta::EMA(get_input_int("EMA slow", 200));
-            _ta_rsi_6 = ta::RSI(get_input_int("RSI length", 14));
-            _ta_highest_7 = ta::Highest(get_input_int("Breakout window", 20));
-            _ta_lowest_8 = ta::Lowest(get_input_int("Breakout window", 20));
+            _ta_ema_3 = pineforge::source::PineEma(get_input_int("EMA fast", 21));
+            _ta_ema_4 = pineforge::source::PineEma(get_input_int("EMA mid", 55));
+            _ta_ema_5 = pineforge::source::PineEma(get_input_int("EMA slow", 200));
+            _ta_rsi_6 = pineforge::source::PineFixedRsi(get_input_int("RSI length", 14));
+            _ta_highest_7 = pineforge::source::PineFixedHighest(get_input_int("Breakout window", 20));
+            _ta_lowest_8 = pineforge::source::PineFixedLowest(get_input_int("Breakout window", 20));
             _ta_initialized_ = true;
         }
         ph = (history_advances_new_bar() ? _ta_pivothigh_1.compute(current_bar_.high) : _ta_pivothigh_1.recompute(current_bar_.high));
@@ -830,7 +836,7 @@ public:
         if (!(is_na(ph))) {
             cur_x = (pine_bar_index() - i_pivot);
             if ((!(is_na(last_ph)) && !(is_na(last_ph_x)))) {
-                _pf_collect_lines_(pf_line_new(_pf_lines_, [&](){ auto _pf_v = (last_ph_x); return is_na(_pf_v) ? na<int64_t>() : (int64_t)_pf_v; }(), (double)(last_ph), [&](){ auto _pf_v = (cur_x); return is_na(_pf_v) ? na<int64_t>() : (int64_t)_pf_v; }(), (double)(ph), XLoc::bar_index, false, false));
+                _pf_collect_lines_(pf_line_new(_pf_lines_, [&](){ auto _pf_v = (last_ph_x); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -9223372036854775808.0 && _pf_v < 9223372036854775808.0) ? (int64_t)_pf_v : na<int64_t>(); else return is_na(_pf_v) ? na<int64_t>() : (int64_t)_pf_v; }(), (double)(last_ph), [&](){ auto _pf_v = (cur_x); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -9223372036854775808.0 && _pf_v < 9223372036854775808.0) ? (int64_t)_pf_v : na<int64_t>(); else return is_na(_pf_v) ? na<int64_t>() : (int64_t)_pf_v; }(), (double)(ph), XLoc::bar_index, false, false));
             }
             prev_ph_y = last_ph;
             prev_ph_x = last_ph_x;
@@ -840,7 +846,7 @@ public:
         if (!(is_na(pl))) {
             cur_x = (pine_bar_index() - i_pivot);
             if ((!(is_na(last_pl)) && !(is_na(last_pl_x)))) {
-                _pf_collect_lines_(pf_line_new(_pf_lines_, [&](){ auto _pf_v = (last_pl_x); return is_na(_pf_v) ? na<int64_t>() : (int64_t)_pf_v; }(), (double)(last_pl), [&](){ auto _pf_v = (cur_x); return is_na(_pf_v) ? na<int64_t>() : (int64_t)_pf_v; }(), (double)(pl), XLoc::bar_index, false, false));
+                _pf_collect_lines_(pf_line_new(_pf_lines_, [&](){ auto _pf_v = (last_pl_x); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -9223372036854775808.0 && _pf_v < 9223372036854775808.0) ? (int64_t)_pf_v : na<int64_t>(); else return is_na(_pf_v) ? na<int64_t>() : (int64_t)_pf_v; }(), (double)(last_pl), [&](){ auto _pf_v = (cur_x); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -9223372036854775808.0 && _pf_v < 9223372036854775808.0) ? (int64_t)_pf_v : na<int64_t>(); else return is_na(_pf_v) ? na<int64_t>() : (int64_t)_pf_v; }(), (double)(pl), XLoc::bar_index, false, false));
             }
             prev_pl_y = last_pl;
             prev_pl_x = last_pl_x;
@@ -903,48 +909,65 @@ public:
 
         _ta_pivothigh_1 = ta::PivotHigh(get_input_int("Pivot strength", 5), get_input_int("Pivot strength", 5));
         _ta_pivotlow_2 = ta::PivotLow(get_input_int("Pivot strength", 5), get_input_int("Pivot strength", 5));
-        _ta_ema_3 = ta::EMA(get_input_int("EMA fast", 21));
-        _ta_ema_4 = ta::EMA(get_input_int("EMA mid", 55));
-        _ta_ema_5 = ta::EMA(get_input_int("EMA slow", 200));
-        _ta_rsi_6 = ta::RSI(get_input_int("RSI length", 14));
-        _ta_highest_7 = ta::Highest(get_input_int("Breakout window", 20));
-        _ta_lowest_8 = ta::Lowest(get_input_int("Breakout window", 20));
+        _ta_ema_3 = pineforge::source::PineEma(get_input_int("EMA fast", 21));
+        _ta_ema_4 = pineforge::source::PineEma(get_input_int("EMA mid", 55));
+        _ta_ema_5 = pineforge::source::PineEma(get_input_int("EMA slow", 200));
+        _ta_rsi_6 = pineforge::source::PineFixedRsi(get_input_int("RSI length", 14));
+        _ta_highest_7 = pineforge::source::PineFixedHighest(get_input_int("Breakout window", 20));
+        _ta_lowest_8 = pineforge::source::PineFixedLowest(get_input_int("Breakout window", 20));
 
 
-        for (int i = 0; i < n; ++i) {
-            if (_src_series_active_) {
-                const double _pc_o = bars[i].open;
-                const double _pc_h = bars[i].high;
-                const double _pc_l = bars[i].low;
-                const double _pc_c = bars[i].close;
-                const double _pc_v = bars[i].volume;
-                _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
-                _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
-                _src_hl2_.push((_pc_h + _pc_l) / 2.0);
-                _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
-                _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
-                _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+        try {
+            for (int i = 0; i < n; ++i) {
+                if (_src_series_active_) {
+                    const double _pc_o = bars[i].open;
+                    const double _pc_h = bars[i].high;
+                    const double _pc_l = bars[i].low;
+                    const double _pc_c = bars[i].close;
+                    const double _pc_v = bars[i].volume;
+                    _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
+                    _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
+                    _src_hl2_.push((_pc_h + _pc_l) / 2.0);
+                    _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
+                    _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
+                    _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+                }
+                _precalc__ta_pivothigh_1[i] = _ta_pivothigh_1.compute(bars[i].high);
+                _precalc__ta_pivotlow_2[i] = _ta_pivotlow_2.compute(bars[i].low);
+                _precalc__ta_ema_3[i] = _ta_ema_3.compute(bars[i].close);
+                _precalc__ta_ema_4[i] = _ta_ema_4.compute(bars[i].close);
+                _precalc__ta_ema_5[i] = _ta_ema_5.compute(bars[i].close);
+                _precalc__ta_rsi_6[i] = _ta_rsi_6.compute(bars[i].close);
+                _precalc__ta_highest_7[i] = _ta_highest_7.compute(bars[i].high);
+                _precalc__ta_lowest_8[i] = _ta_lowest_8.compute(bars[i].low);
             }
-            _precalc__ta_pivothigh_1[i] = _ta_pivothigh_1.compute(bars[i].high);
-            _precalc__ta_pivotlow_2[i] = _ta_pivotlow_2.compute(bars[i].low);
-            _precalc__ta_ema_3[i] = _ta_ema_3.compute(bars[i].close);
-            _precalc__ta_ema_4[i] = _ta_ema_4.compute(bars[i].close);
-            _precalc__ta_ema_5[i] = _ta_ema_5.compute(bars[i].close);
-            _precalc__ta_rsi_6[i] = _ta_rsi_6.compute(bars[i].close);
-            _precalc__ta_highest_7[i] = _ta_highest_7.compute(bars[i].high);
-            _precalc__ta_lowest_8[i] = _ta_lowest_8.compute(bars[i].low);
+            _use_precalc = true;
+        } catch (const std::exception& _pf_precalc_error) {
+            const auto* _pf_precalc_failure =
+                dynamic_cast<const pineforge::RunFailureInfo*>(&_pf_precalc_error);
+            if (!_pf_precalc_failure ||
+                _pf_precalc_failure->run_failure_code() !=
+                    pineforge::RunFailureCode::pine_invalid_argument) throw;
+            // The real bar path checks the length at the original call.
+            _precalc__ta_pivothigh_1.clear();
+            _precalc__ta_pivotlow_2.clear();
+            _precalc__ta_ema_3.clear();
+            _precalc__ta_ema_4.clear();
+            _precalc__ta_ema_5.clear();
+            _precalc__ta_rsi_6.clear();
+            _precalc__ta_highest_7.clear();
+            _precalc__ta_lowest_8.clear();
         }
 
         _ta_pivothigh_1 = ta::PivotHigh(get_input_int("Pivot strength", 5), get_input_int("Pivot strength", 5));
         _ta_pivotlow_2 = ta::PivotLow(get_input_int("Pivot strength", 5), get_input_int("Pivot strength", 5));
-        _ta_ema_3 = ta::EMA(get_input_int("EMA fast", 21));
-        _ta_ema_4 = ta::EMA(get_input_int("EMA mid", 55));
-        _ta_ema_5 = ta::EMA(get_input_int("EMA slow", 200));
-        _ta_rsi_6 = ta::RSI(get_input_int("RSI length", 14));
-        _ta_highest_7 = ta::Highest(get_input_int("Breakout window", 20));
-        _ta_lowest_8 = ta::Lowest(get_input_int("Breakout window", 20));
+        _ta_ema_3 = pineforge::source::PineEma(get_input_int("EMA fast", 21));
+        _ta_ema_4 = pineforge::source::PineEma(get_input_int("EMA mid", 55));
+        _ta_ema_5 = pineforge::source::PineEma(get_input_int("EMA slow", 200));
+        _ta_rsi_6 = pineforge::source::PineFixedRsi(get_input_int("RSI length", 14));
+        _ta_highest_7 = pineforge::source::PineFixedHighest(get_input_int("Breakout window", 20));
+        _ta_lowest_8 = pineforge::source::PineFixedLowest(get_input_int("Breakout window", 20));
 
-        _use_precalc = true;
     }
 
 
@@ -1096,6 +1119,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"literal\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"short\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"literal\",\"qty_type\":\"absent\",\"site\":1,\"stop\":\"absent\"},{\"call\":\"exit\",\"comment\":\"absent\",\"context\":\"straight\",\"form\":\"levels\",\"from_entry\":\"named\",\"id\":\"literal\",\"limit\":\"maybe_na\",\"loss_ticks\":\"absent\",\"oca_name\":\"absent\",\"order\":\"after\",\"profit_ticks\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":2,\"stop\":\"maybe_na\",\"target\":\"long\",\"trail_offset\":\"absent\",\"trail_points\":\"absent\",\"trail_price\":\"absent\"},{\"call\":\"exit\",\"comment\":\"absent\",\"context\":\"straight\",\"form\":\"levels\",\"from_entry\":\"named\",\"id\":\"literal\",\"limit\":\"maybe_na\",\"loss_ticks\":\"absent\",\"oca_name\":\"absent\",\"order\":\"after\",\"profit_ticks\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":3,\"stop\":\"maybe_na\",\"target\":\"short\",\"trail_offset\":\"absent\",\"trail_points\":\"absent\",\"trail_price\":\"absent\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":1},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"current_bar_\",\"fill_report\",\"get_input_double\",\"get_input_int\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"pine_bar_index\",\"position_entry_price_\",\"prepare_script_run\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_entry\",\"strategy_exit\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

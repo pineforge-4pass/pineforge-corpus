@@ -3,6 +3,10 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#ifndef PINEFORGE_HAS_PINE_FIXED_LENGTH
+#error "generated code requires the paired pineforge-engine fixed-length adapters (PINEFORGE_HAS_PINE_FIXED_LENGTH)"
+#endif
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -139,22 +143,22 @@ public:
     double _req_sec_2 = na<double>();
     double _req_sec_3 = na<double>();
     std::unordered_map<std::string, Series<double>> _security_helper_series_;
-    ta::RSI _ta_rsi_1;
-    ta::EMA _ta_ema_2;
-    ta::EMA _ta_ema_3;
-    ta::EMA _ta_ema_4;
-    ta::SMA _ta_sma_5;
+    pineforge::source::PineFixedRsi _ta_rsi_1;
+    pineforge::source::PineEma _ta_ema_2;
+    pineforge::source::PineEma _ta_ema_3;
+    pineforge::source::PineEma _ta_ema_4;
+    pineforge::source::PineFixedSma _ta_sma_5;
     bool _use_precalc = false;
-    ta::RSI _sec0__ta_rsi_1;
-    ta::EMA _sec1__ta_ema_2_v0;
-    ta::EMA _sec1__ta_ema_2_v1;
-    ta::EMA _sec1__ta_ema_2_v2;
-    ta::EMA _sec1__ta_ema_3_v0;
-    ta::EMA _sec1__ta_ema_3_v1;
-    ta::EMA _sec1__ta_ema_3_v2;
-    ta::EMA _sec1__ta_ema_4_v0;
-    ta::EMA _sec1__ta_ema_4_v1;
-    ta::SMA _sec2__ta_sma_5;
+    pineforge::source::PineFixedRsi _sec0__ta_rsi_1;
+    pineforge::source::PineEma _sec1__ta_ema_2_v0;
+    pineforge::source::PineEma _sec1__ta_ema_2_v1;
+    pineforge::source::PineEma _sec1__ta_ema_2_v2;
+    pineforge::source::PineEma _sec1__ta_ema_3_v0;
+    pineforge::source::PineEma _sec1__ta_ema_3_v1;
+    pineforge::source::PineEma _sec1__ta_ema_3_v2;
+    pineforge::source::PineEma _sec1__ta_ema_4_v0;
+    pineforge::source::PineEma _sec1__ta_ema_4_v1;
+    pineforge::source::PineFixedSma _sec2__ta_sma_5;
     double htfRsi = 0.0;
     double htfHist = 0.0;
     double htfBbM = 0.0;
@@ -237,22 +241,11 @@ public:
         this->_req_sec_1 = _pf_script_state_checkpoint_->_pf_value_1;
         this->_req_sec_2 = _pf_script_state_checkpoint_->_pf_value_2;
         this->_req_sec_3 = _pf_script_state_checkpoint_->_pf_value_3;
-        this->_security_helper_series_ = _pf_script_state_checkpoint_->_pf_value_4;
         this->_ta_rsi_1 = _pf_script_state_checkpoint_->_pf_value_5;
         this->_ta_ema_2 = _pf_script_state_checkpoint_->_pf_value_6;
         this->_ta_ema_3 = _pf_script_state_checkpoint_->_pf_value_7;
         this->_ta_ema_4 = _pf_script_state_checkpoint_->_pf_value_8;
         this->_ta_sma_5 = _pf_script_state_checkpoint_->_pf_value_9;
-        this->_sec0__ta_rsi_1 = _pf_script_state_checkpoint_->_pf_value_10;
-        this->_sec1__ta_ema_2_v0 = _pf_script_state_checkpoint_->_pf_value_11;
-        this->_sec1__ta_ema_2_v1 = _pf_script_state_checkpoint_->_pf_value_12;
-        this->_sec1__ta_ema_2_v2 = _pf_script_state_checkpoint_->_pf_value_13;
-        this->_sec1__ta_ema_3_v0 = _pf_script_state_checkpoint_->_pf_value_14;
-        this->_sec1__ta_ema_3_v1 = _pf_script_state_checkpoint_->_pf_value_15;
-        this->_sec1__ta_ema_3_v2 = _pf_script_state_checkpoint_->_pf_value_16;
-        this->_sec1__ta_ema_4_v0 = _pf_script_state_checkpoint_->_pf_value_17;
-        this->_sec1__ta_ema_4_v1 = _pf_script_state_checkpoint_->_pf_value_18;
-        this->_sec2__ta_sma_5 = _pf_script_state_checkpoint_->_pf_value_19;
         this->htfRsi = _pf_script_state_checkpoint_->_pf_value_20;
         this->htfHist = _pf_script_state_checkpoint_->_pf_value_21;
         this->htfBbM = _pf_script_state_checkpoint_->_pf_value_22;
@@ -756,6 +749,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"literal\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":1,\"target\":\"long\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":0},\"host_reads\":[\"StreamPhase\",\"clear_security\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"configure_security_evaluators\",\"evaluate_security\",\"fill_report\",\"history_advances_new_bar\",\"input_tf_\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"register_security_eval\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"security_eval_states_\",\"security_series_slot_is_new\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_close\",\"strategy_entry\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

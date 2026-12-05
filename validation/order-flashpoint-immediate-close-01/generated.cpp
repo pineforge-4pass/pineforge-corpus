@@ -3,6 +3,9 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#include <pineforge/run_failure.hpp>
+#include <exception>
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -134,11 +137,11 @@ static inline std::string _pf_derive_country(const std::string& tickerid) {
 
 class GeneratedStrategy : public pineforge::source::PineStrategyHost {
 public:
-    ta::EMA _ta_ema_1;
+    pineforge::source::PineEma _ta_ema_1;
     std::vector<double> _precalc__ta_ema_1;
-    ta::ROC _ta_roc_2;
+    pineforge::source::PineRoc _ta_roc_2;
     std::vector<double> _precalc__ta_roc_2;
-    ta::ROC _ta_roc_3;
+    pineforge::source::PineRoc _ta_roc_3;
     std::vector<double> _precalc__ta_roc_3;
     ta::Crossover _ta_crossover_4;
     bool _use_precalc = false;
@@ -510,8 +513,8 @@ public:
             _inputs_initialized_ = true;
         }
         if (!_ta_initialized_) {
-            _ta_ema_1 = ta::EMA(get_input_int("Trend EMA Length", 47));
-            _ta_roc_2 = ta::ROC(get_input_int("Momentum ROC Length", 12));
+            _ta_ema_1 = pineforge::source::PineEma(get_input_int("Trend EMA Length", 47));
+            _ta_roc_2 = pineforge::source::PineRoc(get_input_int("Momentum ROC Length", 12));
             _ta_initialized_ = true;
         }
         trendLine = (history_advances_new_bar() ? _ta_ema_1.compute(current_bar_.close) : _ta_ema_1.recompute(current_bar_.close));
@@ -539,35 +542,47 @@ public:
         _precalc__ta_roc_2.resize(n);
         _precalc__ta_roc_3.resize(n);
 
-        _ta_ema_1 = ta::EMA(get_input_int("Trend EMA Length", 47));
-        _ta_roc_2 = ta::ROC(get_input_int("Momentum ROC Length", 12));
-        _ta_roc_3 = ta::ROC(1);
+        _ta_ema_1 = pineforge::source::PineEma(get_input_int("Trend EMA Length", 47));
+        _ta_roc_2 = pineforge::source::PineRoc(get_input_int("Momentum ROC Length", 12));
+        _ta_roc_3 = pineforge::source::PineRoc(1);
 
 
-        for (int i = 0; i < n; ++i) {
-            if (_src_series_active_) {
-                const double _pc_o = bars[i].open;
-                const double _pc_h = bars[i].high;
-                const double _pc_l = bars[i].low;
-                const double _pc_c = bars[i].close;
-                const double _pc_v = bars[i].volume;
-                _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
-                _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
-                _src_hl2_.push((_pc_h + _pc_l) / 2.0);
-                _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
-                _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
-                _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+        try {
+            for (int i = 0; i < n; ++i) {
+                if (_src_series_active_) {
+                    const double _pc_o = bars[i].open;
+                    const double _pc_h = bars[i].high;
+                    const double _pc_l = bars[i].low;
+                    const double _pc_c = bars[i].close;
+                    const double _pc_v = bars[i].volume;
+                    _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
+                    _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
+                    _src_hl2_.push((_pc_h + _pc_l) / 2.0);
+                    _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
+                    _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
+                    _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+                }
+                _precalc__ta_ema_1[i] = _ta_ema_1.compute(bars[i].close);
+                _precalc__ta_roc_2[i] = _ta_roc_2.compute(bars[i].close);
+                _precalc__ta_roc_3[i] = _ta_roc_3.compute(bars[i].close);
             }
-            _precalc__ta_ema_1[i] = _ta_ema_1.compute(bars[i].close);
-            _precalc__ta_roc_2[i] = _ta_roc_2.compute(bars[i].close);
-            _precalc__ta_roc_3[i] = _ta_roc_3.compute(bars[i].close);
+            _use_precalc = true;
+        } catch (const std::exception& _pf_precalc_error) {
+            const auto* _pf_precalc_failure =
+                dynamic_cast<const pineforge::RunFailureInfo*>(&_pf_precalc_error);
+            if (!_pf_precalc_failure ||
+                _pf_precalc_failure->run_failure_code() !=
+                    pineforge::RunFailureCode::pine_invalid_argument) throw;
+            // The real bar path checks the length at the original call.
+            _precalc__ta_ema_1.clear();
+            _precalc__ta_roc_2.clear();
+            _precalc__ta_roc_3.clear();
         }
 
-        _ta_ema_1 = ta::EMA(get_input_int("Trend EMA Length", 47));
-        _ta_roc_2 = ta::ROC(get_input_int("Momentum ROC Length", 12));
-        _ta_roc_3 = ta::ROC(1);
+        _ta_ema_1 = pineforge::source::PineEma(get_input_int("Trend EMA Length", 47));
+        _ta_roc_2 = pineforge::source::PineRoc(get_input_int("Momentum ROC Length", 12));
+        _ta_roc_3 = pineforge::source::PineRoc(1);
 
-        _use_precalc = true;
     }
 
 
@@ -719,6 +734,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"absent\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"literal:true\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":1,\"target\":\"long\"},{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":2,\"target\":\"long\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":0},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"current_bar_\",\"fill_report\",\"get_input_double\",\"get_input_int\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_close\",\"strategy_entry\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.05,\"default_qty_type\":\"fixed\",\"default_qty_value\":2.0,\"initial_capital\":100000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":0,\"slippage\":1},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

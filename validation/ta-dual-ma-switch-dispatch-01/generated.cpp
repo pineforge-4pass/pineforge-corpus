@@ -3,6 +3,10 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#ifndef PINEFORGE_HAS_PINE_FIXED_LENGTH
+#error "generated code requires the paired pineforge-engine fixed-length adapters (PINEFORGE_HAS_PINE_FIXED_LENGTH)"
+#endif
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -134,16 +138,16 @@ static inline std::string _pf_derive_country(const std::string& tickerid) {
 
 class GeneratedStrategy : public pineforge::source::PineStrategyHost {
 public:
-    ta::EMA _ta_ema_1;
-    ta::SMA _ta_sma_2;
+    pineforge::source::PineEma _ta_ema_1;
+    pineforge::source::PineFixedSma _ta_sma_2;
     ta::WMA _ta_wma_3;
-    ta::HMA _ta_hma_4;
-    ta::SMA _ta_sma_5;
-    ta::EMA _ta_ema_1_cs1;
-    ta::SMA _ta_sma_2_cs1;
+    pineforge::source::PineFixedHma _ta_hma_4;
+    pineforge::source::PineFixedSma _ta_sma_5;
+    pineforge::source::PineEma _ta_ema_1_cs1;
+    pineforge::source::PineFixedSma _ta_sma_2_cs1;
     ta::WMA _ta_wma_3_cs1;
-    ta::HMA _ta_hma_4_cs1;
-    ta::SMA _ta_sma_5_cs1;
+    pineforge::source::PineFixedHma _ta_hma_4_cs1;
+    pineforge::source::PineFixedSma _ta_sma_5_cs1;
     ta::Crossover _ta_crossover_6;
     ta::Crossunder _ta_crossunder_7;
     bool _use_precalc = false;
@@ -573,21 +577,21 @@ public:
             _inputs_initialized_ = true;
         }
         if (!_ta_initialized_) {
-            _ta_ema_1 = ta::EMA(get_input_int("Fast Length", 10));
-            _ta_sma_2 = ta::SMA(get_input_int("Fast Length", 10));
+            _ta_ema_1 = pineforge::source::PineEma(get_input_int("Fast Length", 10));
+            _ta_sma_2 = pineforge::source::PineFixedSma(get_input_int("Fast Length", 10));
             _ta_wma_3 = ta::WMA(get_input_int("Fast Length", 10));
-            _ta_hma_4 = ta::HMA(get_input_int("Fast Length", 10));
-            _ta_sma_5 = ta::SMA(get_input_int("Fast Length", 10));
-            _ta_ema_1_cs1 = ta::EMA(get_input_int("Slow Length", 30));
-            _ta_sma_2_cs1 = ta::SMA(get_input_int("Slow Length", 30));
+            _ta_hma_4 = pineforge::source::PineFixedHma(get_input_int("Fast Length", 10));
+            _ta_sma_5 = pineforge::source::PineFixedSma(get_input_int("Fast Length", 10));
+            _ta_ema_1_cs1 = pineforge::source::PineEma(get_input_int("Slow Length", 30));
+            _ta_sma_2_cs1 = pineforge::source::PineFixedSma(get_input_int("Slow Length", 30));
             _ta_wma_3_cs1 = ta::WMA(get_input_int("Slow Length", 30));
-            _ta_hma_4_cs1 = ta::HMA(get_input_int("Slow Length", 30));
-            _ta_sma_5_cs1 = ta::SMA(get_input_int("Slow Length", 30));
+            _ta_hma_4_cs1 = pineforge::source::PineFixedHma(get_input_int("Slow Length", 30));
+            _ta_sma_5_cs1 = pineforge::source::PineFixedSma(get_input_int("Slow Length", 30));
             _ta_initialized_ = true;
         }
         src = get_input_source("Source", _src_close_)[0];
-        fastMA = getMA_cs0(src, [&](){ auto _pf_v = (fastLen); return is_na(_pf_v) ? na<int64_t>() : (int64_t)_pf_v; }());
-        slowMA = getMA_cs1(src, [&](){ auto _pf_v = (slowLen); return is_na(_pf_v) ? na<int64_t>() : (int64_t)_pf_v; }());
+        fastMA = getMA_cs0(src, [&](){ auto _pf_v = (fastLen); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -9223372036854775808.0 && _pf_v < 9223372036854775808.0) ? (int64_t)_pf_v : na<int64_t>(); else return is_na(_pf_v) ? na<int64_t>() : (int64_t)_pf_v; }());
+        slowMA = getMA_cs1(src, [&](){ auto _pf_v = (slowLen); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -9223372036854775808.0 && _pf_v < 9223372036854775808.0) ? (int64_t)_pf_v : na<int64_t>(); else return is_na(_pf_v) ? na<int64_t>() : (int64_t)_pf_v; }());
         longCond = (history_advances_new_bar() ? _ta_crossover_6.compute(fastMA, slowMA) : _ta_crossover_6.recompute(fastMA, slowMA));
         shortCond = (history_advances_new_bar() ? _ta_crossunder_7.compute(fastMA, slowMA) : _ta_crossunder_7.recompute(fastMA, slowMA));
         if ([&](){ auto _pf_bool_v = (longCond); using _pf_bool_t = std::decay_t<decltype(_pf_bool_v)>; if constexpr (std::is_same_v<_pf_bool_t, bool>) { return _pf_bool_v; } else if constexpr (std::is_floating_point_v<_pf_bool_t> || std::is_integral_v<_pf_bool_t>) { return is_na(_pf_bool_v) ? false : (_pf_bool_v != 0); } else { return static_cast<bool>(_pf_bool_v); } }()) {
@@ -747,6 +751,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"absent\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"entry\",\"comment\":\"absent\",\"context\":\"straight\",\"direction\":\"short\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":1,\"stop\":\"absent\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":1},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"fill_report\",\"get_input_int\",\"get_input_source\",\"get_input_string\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"snapshot_script_state\",\"strategy_entry\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

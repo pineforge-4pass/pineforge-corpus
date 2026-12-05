@@ -3,6 +3,12 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#ifndef PINEFORGE_HAS_PINE_FIXED_LENGTH
+#error "generated code requires the paired pineforge-engine fixed-length adapters (PINEFORGE_HAS_PINE_FIXED_LENGTH)"
+#endif
+#include <pineforge/run_failure.hpp>
+#include <exception>
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -137,17 +143,17 @@ public:
     double _req_sec_0 = na<double>();
     double _req_sec_1 = na<double>();
     std::unordered_map<std::string, Series<double>> _security_helper_series_;
-    ta::EMA _ta_ema_1;
+    pineforge::source::PineEma _ta_ema_1;
     std::vector<double> _precalc__ta_ema_1;
-    ta::EMA _ta_ema_2;
+    pineforge::source::PineEma _ta_ema_2;
     std::vector<double> _precalc__ta_ema_2;
-    ta::ATR _ta_atr_3;
+    pineforge::source::PineFixedAtr _ta_atr_3;
     std::vector<double> _precalc__ta_atr_3;
-    ta::EMA _ta_ema_4;
+    pineforge::source::PineEma _ta_ema_4;
     std::vector<double> _precalc__ta_ema_4;
     ta::Crossover _ta_crossover_5;
     bool _use_precalc = false;
-    ta::EMA _sec1__ta_ema_4;
+    pineforge::source::PineEma _sec1__ta_ema_4;
     double entryTP;
     double trailStop;
     std::string i_htf = std::string("");
@@ -248,13 +254,11 @@ public:
         if (!_pf_script_state_checkpoint_) return;
         this->_req_sec_0 = _pf_script_state_checkpoint_->_pf_value_0;
         this->_req_sec_1 = _pf_script_state_checkpoint_->_pf_value_1;
-        this->_security_helper_series_ = _pf_script_state_checkpoint_->_pf_value_2;
         this->_ta_ema_1 = _pf_script_state_checkpoint_->_pf_value_3;
         this->_ta_ema_2 = _pf_script_state_checkpoint_->_pf_value_4;
         this->_ta_atr_3 = _pf_script_state_checkpoint_->_pf_value_5;
         this->_ta_ema_4 = _pf_script_state_checkpoint_->_pf_value_6;
         this->_ta_crossover_5 = _pf_script_state_checkpoint_->_pf_value_7;
-        this->_sec1__ta_ema_4 = _pf_script_state_checkpoint_->_pf_value_8;
         this->entryTP = _pf_script_state_checkpoint_->_pf_value_9;
         this->trailStop = _pf_script_state_checkpoint_->_pf_value_10;
         this->i_htf = _pf_script_state_checkpoint_->_pf_value_11;
@@ -609,11 +613,11 @@ public:
         } else {
         }
         if (!_ta_initialized_) {
-            _ta_ema_1 = ta::EMA(get_input_int("Fast EMA Length", 9));
-            _ta_ema_2 = ta::EMA(get_input_int("Slow EMA Length", 21));
-            _ta_atr_3 = ta::ATR(get_input_int("ATR Length", 14));
-            _ta_ema_4 = ta::EMA(get_input_int("HTF EMA Length", 20));
-            _sec1__ta_ema_4 = ta::EMA(get_input_int("HTF EMA Length", 20));
+            _ta_ema_1 = pineforge::source::PineEma(get_input_int("Fast EMA Length", 9));
+            _ta_ema_2 = pineforge::source::PineEma(get_input_int("Slow EMA Length", 21));
+            _ta_atr_3 = pineforge::source::PineFixedAtr(get_input_int("ATR Length", 14));
+            _ta_ema_4 = pineforge::source::PineEma(get_input_int("HTF EMA Length", 20));
+            _sec1__ta_ema_4 = pineforge::source::PineEma(get_input_int("HTF EMA Length", 20));
             _ta_initialized_ = true;
         }
         emaFast = (history_advances_new_bar() ? _ta_ema_1.compute(current_bar_.close) : _ta_ema_1.recompute(current_bar_.close));
@@ -647,38 +651,51 @@ public:
         _precalc__ta_atr_3.resize(n);
         _precalc__ta_ema_4.resize(n);
 
-        _ta_ema_1 = ta::EMA(get_input_int("Fast EMA Length", 9));
-        _ta_ema_2 = ta::EMA(get_input_int("Slow EMA Length", 21));
-        _ta_atr_3 = ta::ATR(get_input_int("ATR Length", 14));
-        _ta_ema_4 = ta::EMA(get_input_int("HTF EMA Length", 20));
+        _ta_ema_1 = pineforge::source::PineEma(get_input_int("Fast EMA Length", 9));
+        _ta_ema_2 = pineforge::source::PineEma(get_input_int("Slow EMA Length", 21));
+        _ta_atr_3 = pineforge::source::PineFixedAtr(get_input_int("ATR Length", 14));
+        _ta_ema_4 = pineforge::source::PineEma(get_input_int("HTF EMA Length", 20));
 
 
-        for (int i = 0; i < n; ++i) {
-            if (_src_series_active_) {
-                const double _pc_o = bars[i].open;
-                const double _pc_h = bars[i].high;
-                const double _pc_l = bars[i].low;
-                const double _pc_c = bars[i].close;
-                const double _pc_v = bars[i].volume;
-                _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
-                _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
-                _src_hl2_.push((_pc_h + _pc_l) / 2.0);
-                _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
-                _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
-                _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+        try {
+            for (int i = 0; i < n; ++i) {
+                if (_src_series_active_) {
+                    const double _pc_o = bars[i].open;
+                    const double _pc_h = bars[i].high;
+                    const double _pc_l = bars[i].low;
+                    const double _pc_c = bars[i].close;
+                    const double _pc_v = bars[i].volume;
+                    _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
+                    _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
+                    _src_hl2_.push((_pc_h + _pc_l) / 2.0);
+                    _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
+                    _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
+                    _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+                }
+                _precalc__ta_ema_1[i] = _ta_ema_1.compute(bars[i].close);
+                _precalc__ta_ema_2[i] = _ta_ema_2.compute(bars[i].close);
+                _precalc__ta_atr_3[i] = _ta_atr_3.compute(bars[i].high, bars[i].low, bars[i].close, (i > 0 ? bars[i - 1].close : na<double>()));
+                _precalc__ta_ema_4[i] = _ta_ema_4.compute(bars[i].close);
             }
-            _precalc__ta_ema_1[i] = _ta_ema_1.compute(bars[i].close);
-            _precalc__ta_ema_2[i] = _ta_ema_2.compute(bars[i].close);
-            _precalc__ta_atr_3[i] = _ta_atr_3.compute(bars[i].high, bars[i].low, bars[i].close, (i > 0 ? bars[i - 1].close : na<double>()));
-            _precalc__ta_ema_4[i] = _ta_ema_4.compute(bars[i].close);
+            _use_precalc = true;
+        } catch (const std::exception& _pf_precalc_error) {
+            const auto* _pf_precalc_failure =
+                dynamic_cast<const pineforge::RunFailureInfo*>(&_pf_precalc_error);
+            if (!_pf_precalc_failure ||
+                _pf_precalc_failure->run_failure_code() !=
+                    pineforge::RunFailureCode::pine_invalid_argument) throw;
+            // The real bar path checks the length at the original call.
+            _precalc__ta_ema_1.clear();
+            _precalc__ta_ema_2.clear();
+            _precalc__ta_atr_3.clear();
+            _precalc__ta_ema_4.clear();
         }
 
-        _ta_ema_1 = ta::EMA(get_input_int("Fast EMA Length", 9));
-        _ta_ema_2 = ta::EMA(get_input_int("Slow EMA Length", 21));
-        _ta_atr_3 = ta::ATR(get_input_int("ATR Length", 14));
-        _ta_ema_4 = ta::EMA(get_input_int("HTF EMA Length", 20));
+        _ta_ema_1 = pineforge::source::PineEma(get_input_int("Fast EMA Length", 9));
+        _ta_ema_2 = pineforge::source::PineEma(get_input_int("Slow EMA Length", 21));
+        _ta_atr_3 = pineforge::source::PineFixedAtr(get_input_int("ATR Length", 14));
+        _ta_ema_4 = pineforge::source::PineEma(get_input_int("HTF EMA Length", 20));
 
-        _use_precalc = true;
     }
 
 
@@ -693,11 +710,11 @@ public:
 
     void evaluate_security(int sec_id, const Bar& bar, bool is_complete) override {
         if (!_ta_initialized_) {
-            _ta_ema_1 = ta::EMA(get_input_int("Fast EMA Length", 9));
-            _ta_ema_2 = ta::EMA(get_input_int("Slow EMA Length", 21));
-            _ta_atr_3 = ta::ATR(get_input_int("ATR Length", 14));
-            _ta_ema_4 = ta::EMA(get_input_int("HTF EMA Length", 20));
-            _sec1__ta_ema_4 = ta::EMA(get_input_int("HTF EMA Length", 20));
+            _ta_ema_1 = pineforge::source::PineEma(get_input_int("Fast EMA Length", 9));
+            _ta_ema_2 = pineforge::source::PineEma(get_input_int("Slow EMA Length", 21));
+            _ta_atr_3 = pineforge::source::PineFixedAtr(get_input_int("ATR Length", 14));
+            _ta_ema_4 = pineforge::source::PineEma(get_input_int("HTF EMA Length", 20));
+            _sec1__ta_ema_4 = pineforge::source::PineEma(get_input_int("HTF EMA Length", 20));
             _ta_initialized_ = true;
         }
         switch (sec_id) {
@@ -853,6 +870,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"literal\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"exit\",\"comment\":\"literal\",\"context\":\"straight\",\"form\":\"levels\",\"from_entry\":\"named\",\"id\":\"literal\",\"limit\":\"maybe_na\",\"loss_ticks\":\"absent\",\"oca_name\":\"absent\",\"order\":\"after\",\"profit_ticks\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":1,\"stop\":\"maybe_na\",\"target\":\"long\",\"trail_offset\":\"absent\",\"trail_points\":\"absent\",\"trail_price\":\"absent\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":0},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"clear_security\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"configure_security_evaluators\",\"current_bar_\",\"evaluate_security\",\"fill_report\",\"get_input_double\",\"get_input_int\",\"get_input_string\",\"history_advances_new_bar\",\"input_tf_\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"prev_chart_close\",\"register_security_eval\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"security_eval_states_\",\"security_series_slot_is_new\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_entry\",\"strategy_exit\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif
