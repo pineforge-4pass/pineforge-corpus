@@ -693,7 +693,7 @@
   "validation/mtf-triple-tf-macd-hist-confluence-01/strategy.pine": "8d61a9fdf42c0fa4cdc0f4ad6990cdd1406eed079de1c7eb11690bcf02e44c57",
   "validation/mtf-triple-tf-macd-hist-confluence-01/tv_trades.csv": "b99833bb6349d89a3ef9273a38675375e84a3e585b666c40ac32963c4277b6e9",
   "validation/na-deep-history-int-na-01/README.md": "49f9b16d1af9d41e7b30618dc428b0b0d823bdbfe4bf699c94ee8e26d5a70d2d",
-  "validation/na-deep-history-int-na-01/engine_trades.csv": "2270aeafc2cd66cdad264922e9dc244c2a0f7307eb37b545b10c1f685ad2765d",
+  "validation/na-deep-history-int-na-01/engine_trades.csv": "b88bcd14a58f39a584ebfdd063bdffc07e8ffc85dfc7de769158bfbb00a63c53",
   "validation/na-deep-history-int-na-01/generated.cpp": "1a610c3c05b75abda9a6fe266210bb13b49acf959c3195fab866d2503edf1c44",
   "validation/na-deep-history-int-na-01/inputs.json": "2e96161826bbd9da092cc693b373ec3f078bfbefb5e902df2046e0a74e5752e5",
   "validation/na-deep-history-int-na-01/metrics.json": "e0c1c31cdd5cece882273085854207bfdc339335679c690bee6d8e7a4d595246",
