@@ -3,8 +3,8 @@
     "owned_addition_count": 60,
     "pre_expansion_baseline_count": 252,
     "tier_distribution": {
-      "anomaly": 1,
-      "excellent": 311
+      "excellent": 310,
+      "strong": 2
     },
     "total_strategy_count": 312
   },
@@ -581,11 +581,11 @@
         "ta.ema"
       ],
       "native_validation": {
-        "coverage": 0.9985074626865672,
+        "coverage": 1.0,
         "engine_raw_count": 670,
         "gated_engine_count": 670,
         "gated_tv_count": 670,
-        "matched_count": 669,
+        "matched_count": 670,
         "profile": "strict",
         "tier": "excellent",
         "tv_raw_count": 670
@@ -937,11 +937,11 @@
         "ta.rsi"
       ],
       "native_validation": {
-        "coverage": 0.9993122420907841,
+        "coverage": 1.0,
         "engine_raw_count": 1454,
-        "gated_engine_count": 1453,
-        "gated_tv_count": 1453,
-        "matched_count": 1453,
+        "gated_engine_count": 1454,
+        "gated_tv_count": 1454,
+        "matched_count": 1454,
         "profile": "strict",
         "tier": "excellent",
         "tv_raw_count": 1454
@@ -1015,11 +1015,11 @@
         "ta.ema"
       ],
       "native_validation": {
-        "coverage": 0.9965397923875432,
+        "coverage": 0.9930795847750865,
         "engine_raw_count": 289,
-        "gated_engine_count": 289,
-        "gated_tv_count": 289,
-        "matched_count": 288,
+        "gated_engine_count": 287,
+        "gated_tv_count": 287,
+        "matched_count": 287,
         "profile": "strict",
         "tier": "excellent",
         "tv_raw_count": 289
@@ -1202,7 +1202,7 @@
     },
     {
       "artifacts": {
-        "engine_trade_tape_sha256": "40f1741383f15eb8d1624ce0f4b1e152e965863321e6670281acebc627797c48",
+        "engine_trade_tape_sha256": "1d115ff50abaedc5c1a6e749ca8f39ee4b004d0a0bb2a287bd0245255e2b65f1",
         "generated_cpp_sha256": "8c62ba6efe4070027754a7f9a12d6e835901659b53856c644ff32164acc22597",
         "inputs_sha256": "0c356dacec75523257f65495b49a317495325349183ce114d6ffadf7bc8012fa",
         "readme_sha256": "887b83e87e87fb76fe792cd6b4eeb0f12699ac91a30949cafac8dbaabee4fb91",
@@ -1336,11 +1336,11 @@
         "ta.ema"
       ],
       "native_validation": {
-        "coverage": 0.9976744186046511,
+        "coverage": 1.0,
         "engine_raw_count": 430,
-        "gated_engine_count": 429,
-        "gated_tv_count": 429,
-        "matched_count": 429,
+        "gated_engine_count": 430,
+        "gated_tv_count": 430,
+        "matched_count": 430,
         "profile": "strict",
         "tier": "excellent",
         "tv_raw_count": 430
@@ -1533,11 +1533,11 @@
         "order.market_close"
       ],
       "native_validation": {
-        "coverage": 0.9977678571428571,
+        "coverage": 1.0,
         "engine_raw_count": 448,
         "gated_engine_count": 448,
         "gated_tv_count": 448,
-        "matched_count": 447,
+        "matched_count": 448,
         "profile": "strict",
         "tier": "excellent",
         "tv_raw_count": 448
@@ -1616,11 +1616,11 @@
         "order.market_entry"
       ],
       "native_validation": {
-        "coverage": 0.9970760233918129,
+        "coverage": 1.0,
         "engine_raw_count": 342,
-        "gated_engine_count": 341,
-        "gated_tv_count": 341,
-        "matched_count": 341,
+        "gated_engine_count": 342,
+        "gated_tv_count": 342,
+        "matched_count": 342,
         "profile": "strict",
         "tier": "excellent",
         "tv_raw_count": 342
@@ -1934,11 +1934,11 @@
         "ta.sma"
       ],
       "native_validation": {
-        "coverage": 0.9992706053975201,
+        "coverage": 1.0,
         "engine_raw_count": 1371,
         "gated_engine_count": 1371,
         "gated_tv_count": 1371,
-        "matched_count": 1370,
+        "matched_count": 1371,
         "profile": "strict",
         "tier": "excellent",
         "tv_raw_count": 1371
@@ -2487,12 +2487,12 @@
   "schema_version": "pineforge-owned-corpus-manifest-v1",
   "validation_authority": "native PineForge Corpus verifier",
   "validation_run": {
-    "canonical_1m_sha256": "db8c1332da093008cfbd063e05db0b33fe8f7fd35d78cf058a366519eb9f6cc5",
-    "codegen_commit": "a4259656d025f36411a7ad1e4ab6c6dd020b780a",
+    "canonical_1m_sha256": "364edff879bb88db9547b13c297532bd1df0fe494630dba4912e403fe5dee81a",
+    "codegen_commit": "c6d59a49205ee7672101cf20f1085bca0a89142d",
     "command": "BUILD_DIR=build-corpus-parity JOBS=32 bash scripts/check_corpus_parity.sh",
-    "completed_utc_date": "2026-09-26",
-    "corpus_base_commit": "a7ad2e2b6ea83a02d8f95ece5dd32b4ac6f6dc50",
-    "engine_commit": "3d59fad496b27cc4dfb8659f521a768fa2ff1dcd",
+    "completed_utc_date": "2026-12-05",
+    "corpus_base_commit": "e3dfaa936d5579e2ca2946b4f6180e15dabb1335",
+    "engine_commit": "e0add24ad60b3bf53ae791e17015d7c6cac3c28f",
     "execution_result": {
       "failed": 0,
       "ok": 312,
