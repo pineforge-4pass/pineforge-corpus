@@ -3,6 +3,12 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#ifndef PINEFORGE_HAS_PINE_FIXED_LENGTH
+#error "generated code requires the paired pineforge-engine fixed-length adapters (PINEFORGE_HAS_PINE_FIXED_LENGTH)"
+#endif
+#include <pineforge/run_failure.hpp>
+#include <exception>
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -134,9 +140,9 @@ static inline std::string _pf_derive_country(const std::string& tickerid) {
 
 class GeneratedStrategy : public pineforge::source::PineStrategyHost {
 public:
-    ta::SMA _ta_sma_1;
+    pineforge::source::PineFixedSma _ta_sma_1;
     std::vector<double> _precalc__ta_sma_1;
-    ta::RSI _ta_rsi_2;
+    pineforge::source::PineFixedRsi _ta_rsi_2;
     bool _use_precalc = false;
     Series<double> _s_close{500};
     int i_sma_len = 0;
@@ -490,12 +496,12 @@ public:
             _inputs_initialized_ = true;
         }
         if (!_ta_initialized_) {
-            _ta_sma_1 = ta::SMA(get_input_int("Long SMA length", 400));
+            _ta_sma_1 = pineforge::source::PineFixedSma(get_input_int("Long SMA length", 400));
             _ta_initialized_ = true;
         }
         long_sma = (history_advances_new_bar() ? _ta_sma_1.compute(current_bar_.close) : _ta_sma_1.recompute(current_bar_.close));
-        deep_rsi = (history_advances_new_bar() ? _ta_rsi_2.compute(_s_close[([&](){ auto _pf_idx_v = (i_rsi_offset); using _pf_idx_t = std::decay_t<decltype(_pf_idx_v)>; if constexpr (std::is_same_v<_pf_idx_t, bool>) return (int)_pf_idx_v; else return is_na(_pf_idx_v) ? na<int>() : (int)_pf_idx_v; }())]) : _ta_rsi_2.recompute(_s_close[([&](){ auto _pf_idx_v = (i_rsi_offset); using _pf_idx_t = std::decay_t<decltype(_pf_idx_v)>; if constexpr (std::is_same_v<_pf_idx_t, bool>) return (int)_pf_idx_v; else return is_na(_pf_idx_v) ? na<int>() : (int)_pf_idx_v; }())]));
-        deep_close = _s_close[([&](){ auto _pf_idx_v = (i_deep_lag); using _pf_idx_t = std::decay_t<decltype(_pf_idx_v)>; if constexpr (std::is_same_v<_pf_idx_t, bool>) return (int)_pf_idx_v; else return is_na(_pf_idx_v) ? na<int>() : (int)_pf_idx_v; }())];
+        deep_rsi = (history_advances_new_bar() ? _ta_rsi_2.compute(_s_close[([&](){ auto _pf_idx_v = (([&]() { auto _pf_idx_v = (i_rsi_offset); if constexpr (!std::is_same_v<std::decay_t<decltype(_pf_idx_v)>, bool>) { if (!is_na(_pf_idx_v) && (_pf_idx_v < 0 || _pf_idx_v > 10000)) pine_runtime_error(std::string("History reference at line 48: offset ") + std::to_string(_pf_idx_v) + ". The history offset must be a value between 0 and 10000."); } return _pf_idx_v; }())); using _pf_idx_t = std::decay_t<decltype(_pf_idx_v)>; if constexpr (std::is_same_v<_pf_idx_t, bool>) return (int)_pf_idx_v; else return is_na(_pf_idx_v) ? na<int>() : (int)_pf_idx_v; }())]) : _ta_rsi_2.recompute(_s_close[([&](){ auto _pf_idx_v = (([&]() { auto _pf_idx_v = (i_rsi_offset); if constexpr (!std::is_same_v<std::decay_t<decltype(_pf_idx_v)>, bool>) { if (!is_na(_pf_idx_v) && (_pf_idx_v < 0 || _pf_idx_v > 10000)) pine_runtime_error(std::string("History reference at line 48: offset ") + std::to_string(_pf_idx_v) + ". The history offset must be a value between 0 and 10000."); } return _pf_idx_v; }())); using _pf_idx_t = std::decay_t<decltype(_pf_idx_v)>; if constexpr (std::is_same_v<_pf_idx_t, bool>) return (int)_pf_idx_v; else return is_na(_pf_idx_v) ? na<int>() : (int)_pf_idx_v; }())]));
+        deep_close = _s_close[([&](){ auto _pf_idx_v = (([&]() { auto _pf_idx_v = (i_deep_lag); if constexpr (!std::is_same_v<std::decay_t<decltype(_pf_idx_v)>, bool>) { if (!is_na(_pf_idx_v) && (_pf_idx_v < 0 || _pf_idx_v > 10000)) pine_runtime_error(std::string("History reference at line 49: offset ") + std::to_string(_pf_idx_v) + ". The history offset must be a value between 0 and 10000."); } return _pf_idx_v; }())); using _pf_idx_t = std::decay_t<decltype(_pf_idx_v)>; if constexpr (std::is_same_v<_pf_idx_t, bool>) return (int)_pf_idx_v; else return is_na(_pf_idx_v) ? na<int>() : (int)_pf_idx_v; }())];
         deep_ready = ((!(is_na(long_sma)) && !(is_na(deep_rsi))) && !(is_na(deep_close)));
         long_trigger = (deep_ready && ([&]{ auto _pna_l = (current_bar_.close); auto _pna_r = (deep_close); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) && !_pfc_eq); }()));
         short_trigger = (deep_ready && ([&]{ auto _pna_l = (current_bar_.close); auto _pna_r = (deep_close); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l < _pfc_r) && !_pfc_eq); }()));
@@ -513,32 +519,42 @@ public:
 
         _precalc__ta_sma_1.resize(n);
 
-        _ta_sma_1 = ta::SMA(get_input_int("Long SMA length", 400));
+        _ta_sma_1 = pineforge::source::PineFixedSma(get_input_int("Long SMA length", 400));
 
         _s_close.clear();
 
-        for (int i = 0; i < n; ++i) {
-            _s_close.push(bars[i].close);
-            if (_src_series_active_) {
-                const double _pc_o = bars[i].open;
-                const double _pc_h = bars[i].high;
-                const double _pc_l = bars[i].low;
-                const double _pc_c = bars[i].close;
-                const double _pc_v = bars[i].volume;
-                _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
-                _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
-                _src_hl2_.push((_pc_h + _pc_l) / 2.0);
-                _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
-                _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
-                _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+        try {
+            for (int i = 0; i < n; ++i) {
+                _s_close.push(bars[i].close);
+                if (_src_series_active_) {
+                    const double _pc_o = bars[i].open;
+                    const double _pc_h = bars[i].high;
+                    const double _pc_l = bars[i].low;
+                    const double _pc_c = bars[i].close;
+                    const double _pc_v = bars[i].volume;
+                    _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
+                    _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
+                    _src_hl2_.push((_pc_h + _pc_l) / 2.0);
+                    _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
+                    _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
+                    _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+                }
+                _precalc__ta_sma_1[i] = _ta_sma_1.compute(bars[i].close);
             }
-            _precalc__ta_sma_1[i] = _ta_sma_1.compute(bars[i].close);
+            _use_precalc = true;
+        } catch (const std::exception& _pf_precalc_error) {
+            const auto* _pf_precalc_failure =
+                dynamic_cast<const pineforge::RunFailureInfo*>(&_pf_precalc_error);
+            if (!_pf_precalc_failure ||
+                _pf_precalc_failure->run_failure_code() !=
+                    pineforge::RunFailureCode::pine_invalid_argument) throw;
+            // The real bar path checks the length at the original call.
+            _precalc__ta_sma_1.clear();
         }
 
-        _ta_sma_1 = ta::SMA(get_input_int("Long SMA length", 400));
+        _ta_sma_1 = pineforge::source::PineFixedSma(get_input_int("Long SMA length", 400));
         _s_close.clear();
 
-        _use_precalc = true;
     }
 
 
@@ -690,6 +706,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"literal\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"short\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"literal\",\"qty_type\":\"absent\",\"site\":1,\"stop\":\"absent\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":1},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"current_bar_\",\"fill_report\",\"get_input_int\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_entry\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

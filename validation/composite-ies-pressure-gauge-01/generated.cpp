@@ -3,6 +3,7 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -134,12 +135,12 @@ static inline std::string _pf_derive_country(const std::string& tickerid) {
 
 class GeneratedStrategy : public pineforge::source::PineStrategyHost {
 public:
-    ta::EMA _ta_ema_1;
-    ta::EMA _ta_ema_2;
+    pineforge::source::PineEma _ta_ema_1;
+    pineforge::source::PineEma _ta_ema_2;
     bool _use_precalc = false;
-    Series<bool> pressure_bear;
-    Series<bool> pressure_bull;
-    Series<double> pressure_smooth;
+    Series<bool> pressure_bear{5000};
+    Series<bool> pressure_bull{5000};
+    Series<double> pressure_smooth{5000};
     int i_pressure_len = 0;
     int i_pressure_smooth = 0;
     int i_pressure_mom = 0;
@@ -496,9 +497,9 @@ public:
         this->_ta_ema_1 = decltype(this->_ta_ema_1)(14);
         this->_ta_ema_2 = decltype(this->_ta_ema_2)(5);
         this->_use_precalc = false;
-        this->pressure_bear = decltype(this->pressure_bear){};
-        this->pressure_bull = decltype(this->pressure_bull){};
-        this->pressure_smooth = decltype(this->pressure_smooth){};
+        this->pressure_bear = decltype(this->pressure_bear){5000};
+        this->pressure_bull = decltype(this->pressure_bull){5000};
+        this->pressure_smooth = decltype(this->pressure_smooth){5000};
         this->i_pressure_len = 0;
         this->i_pressure_smooth = 0;
         this->i_pressure_mom = 0;
@@ -528,8 +529,8 @@ public:
             _inputs_initialized_ = true;
         }
         if (!_ta_initialized_) {
-            _ta_ema_1 = ta::EMA(get_input_int("Pressure Period", 14));
-            _ta_ema_2 = ta::EMA(get_input_int("Pressure Smoothing", 5));
+            _ta_ema_1 = pineforge::source::PineEma(get_input_int("Pressure Period", 14));
+            _ta_ema_2 = pineforge::source::PineEma(get_input_int("Pressure Smoothing", 5));
             _ta_initialized_ = true;
         }
         range_val = (current_bar_.high - current_bar_.low);
@@ -537,7 +538,7 @@ public:
         pressure_ratio = (history_advances_new_bar() ? _ta_ema_1.compute(raw_buy) : _ta_ema_1.recompute(raw_buy));
         if (history_advances_new_bar()) pressure_smooth.push((history_advances_new_bar() ? _ta_ema_2.compute(pressure_ratio) : _ta_ema_2.recompute(pressure_ratio)));
         else pressure_smooth.update((history_advances_new_bar() ? _ta_ema_2.compute(pressure_ratio) : _ta_ema_2.recompute(pressure_ratio)));
-        pressure_momentum = (pressure_smooth[0] - pressure_smooth[([&](){ auto _pf_idx_v = (i_pressure_mom); using _pf_idx_t = std::decay_t<decltype(_pf_idx_v)>; if constexpr (std::is_same_v<_pf_idx_t, bool>) return (int)_pf_idx_v; else return is_na(_pf_idx_v) ? na<int>() : (int)_pf_idx_v; }())]);
+        pressure_momentum = (pressure_smooth[0] - pressure_smooth[([&](){ auto _pf_idx_v = (([&]() { auto _pf_idx_v = (i_pressure_mom); if constexpr (!std::is_same_v<std::decay_t<decltype(_pf_idx_v)>, bool>) { if (!is_na(_pf_idx_v) && (_pf_idx_v < 0 || _pf_idx_v > 10000)) pine_runtime_error(std::string("History reference at line 51: offset ") + std::to_string(_pf_idx_v) + ". The history offset must be a value between 0 and 10000."); } return _pf_idx_v; }())); using _pf_idx_t = std::decay_t<decltype(_pf_idx_v)>; if constexpr (std::is_same_v<_pf_idx_t, bool>) return (int)_pf_idx_v; else return is_na(_pf_idx_v) ? na<int>() : (int)_pf_idx_v; }())]);
         pressure_state = 0;
         if (([&]{ auto _pna_l = (pressure_smooth[0]); auto _pna_r = (i_pressure_high); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) || _pfc_eq); }())) {
             pressure_state = 2;
@@ -720,6 +721,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":0,\"target\":\"short\"},{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"literal\",\"qty_type\":\"absent\",\"site\":1,\"stop\":\"absent\"},{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":2,\"target\":\"long\"},{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"short\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"literal\",\"qty_type\":\"absent\",\"site\":3,\"stop\":\"absent\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":1},\"host_reads\":[\"StreamPhase\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"current_bar_\",\"fill_report\",\"get_input_double\",\"get_input_int\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_close\",\"strategy_entry\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

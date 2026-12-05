@@ -3,6 +3,12 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#ifndef PINEFORGE_HAS_PINE_FIXED_LENGTH
+#error "generated code requires the paired pineforge-engine fixed-length adapters (PINEFORGE_HAS_PINE_FIXED_LENGTH)"
+#endif
+#include <pineforge/run_failure.hpp>
+#include <exception>
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -135,35 +141,35 @@ static inline std::string _pf_derive_country(const std::string& tickerid) {
 class GeneratedStrategy : public pineforge::source::PineStrategyHost {
 public:
     ta::TR _ta_tr_1;
-    ta::RMA _ta_rma_2;
-    ta::RMA _ta_rma_3;
-    ta::RMA _ta_rma_4;
-    ta::RMA _ta_rma_5;
-    ta::ATR _ta_atr_6;
+    pineforge::source::PineFixedRma _ta_rma_2;
+    pineforge::source::PineFixedRma _ta_rma_3;
+    pineforge::source::PineFixedRma _ta_rma_4;
+    pineforge::source::PineFixedRma _ta_rma_5;
+    pineforge::source::PineFixedAtr _ta_atr_6;
     std::vector<double> _precalc__ta_atr_6;
-    ta::SMA _ta_sma_7;
-    ta::EMA _ta_ema_8;
+    pineforge::source::PineFixedSma _ta_sma_7;
+    pineforge::source::PineEma _ta_ema_8;
     std::vector<double> _precalc__ta_ema_8;
-    ta::EMA _ta_ema_9;
+    pineforge::source::PineEma _ta_ema_9;
     std::vector<double> _precalc__ta_ema_9;
-    ta::EMA _ta_ema_10;
+    pineforge::source::PineEma _ta_ema_10;
     std::vector<double> _precalc__ta_ema_10;
-    ta::RSI _ta_rsi_11;
+    pineforge::source::PineFixedRsi _ta_rsi_11;
     std::vector<double> _precalc__ta_rsi_11;
-    ta::EMA _ta_ema_12;
+    pineforge::source::PineEma _ta_ema_12;
     std::vector<double> _precalc__ta_ema_12;
-    ta::EMA _ta_ema_13;
+    pineforge::source::PineEma _ta_ema_13;
     std::vector<double> _precalc__ta_ema_13;
-    ta::EMA _ta_ema_14;
-    ta::EMA _ta_ema_15;
-    ta::EMA _ta_ema_16;
+    pineforge::source::PineEma _ta_ema_14;
+    pineforge::source::PineEma _ta_ema_15;
+    pineforge::source::PineEma _ta_ema_16;
     bool _use_precalc = false;
-    Series<double> _s_high;
-    Series<double> _s_low;
+    Series<double> _s_high{5000};
+    Series<double> _s_low{5000};
     int bars_since_trade;
-    Series<double> macd_hist;
-    Series<double> press_s;
-    Series<double> rsi_v;
+    Series<double> macd_hist{5000};
+    Series<double> press_s{5000};
+    Series<double> rsi_v{5000};
     int i_adx_len = 0;
     double i_adx_trend = 0.0;
     int i_atr_len = 0;
@@ -842,12 +848,12 @@ public:
         this->_ta_ema_15 = decltype(this->_ta_ema_15)(14);
         this->_ta_ema_16 = decltype(this->_ta_ema_16)(5);
         this->_use_precalc = false;
-        this->_s_high = decltype(this->_s_high){};
-        this->_s_low = decltype(this->_s_low){};
+        this->_s_high = decltype(this->_s_high){5000};
+        this->_s_low = decltype(this->_s_low){5000};
         this->bars_since_trade = decltype(this->bars_since_trade)(999);
-        this->macd_hist = decltype(this->macd_hist){};
-        this->press_s = decltype(this->press_s){};
-        this->rsi_v = decltype(this->rsi_v){};
+        this->macd_hist = decltype(this->macd_hist){5000};
+        this->press_s = decltype(this->press_s){5000};
+        this->rsi_v = decltype(this->rsi_v){5000};
         this->i_adx_len = 0;
         this->i_adx_trend = 0.0;
         this->i_atr_len = 0;
@@ -971,24 +977,28 @@ public:
         } else {
         }
         if (!_ta_initialized_) {
-            _ta_rma_2 = ta::RMA(get_input_int("ADX period", 14));
-            _ta_rma_3 = ta::RMA(get_input_int("ADX period", 14));
-            _ta_rma_4 = ta::RMA(get_input_int("ADX period", 14));
-            _ta_rma_5 = ta::RMA(get_input_int("ADX period", 14));
-            _ta_atr_6 = ta::ATR(get_input_int("ATR period", 14));
-            _ta_sma_7 = ta::SMA((get_input_int("ATR period", 14) * 3));
-            _ta_ema_8 = ta::EMA(get_input_int("Bias fast EMA", 21));
-            _ta_ema_9 = ta::EMA(get_input_int("Bias slow EMA", 55));
-            _ta_ema_10 = ta::EMA(get_input_int("Bias trend EMA", 200));
-            _ta_rsi_11 = ta::RSI(get_input_int("RSI period", 14));
-            _ta_ema_12 = ta::EMA(get_input_int("MACD fast", 12));
-            _ta_ema_13 = ta::EMA(get_input_int("MACD slow", 26));
-            _ta_ema_14 = ta::EMA(get_input_int("MACD signal", 9));
-            _ta_ema_15 = ta::EMA(get_input_int("Pressure period", 14));
-            _ta_ema_16 = ta::EMA(get_input_int("Pressure smoothing", 5));
+            _ta_rma_2 = pineforge::source::PineFixedRma(get_input_int("ADX period", 14));
+            _ta_rma_3 = pineforge::source::PineFixedRma(get_input_int("ADX period", 14));
+            _ta_rma_4 = pineforge::source::PineFixedRma(get_input_int("ADX period", 14));
+            _ta_rma_5 = pineforge::source::PineFixedRma(get_input_int("ADX period", 14));
+            _ta_atr_6 = pineforge::source::PineFixedAtr(get_input_int("ATR period", 14));
+            _ta_sma_7 = pineforge::source::PineFixedSma((get_input_int("ATR period", 14) * 3));
+            _ta_ema_8 = pineforge::source::PineEma(get_input_int("Bias fast EMA", 21));
+            _ta_ema_9 = pineforge::source::PineEma(get_input_int("Bias slow EMA", 55));
+            _ta_ema_10 = pineforge::source::PineEma(get_input_int("Bias trend EMA", 200));
+            _ta_rsi_11 = pineforge::source::PineFixedRsi(get_input_int("RSI period", 14));
+            _ta_ema_12 = pineforge::source::PineEma(get_input_int("MACD fast", 12));
+            _ta_ema_13 = pineforge::source::PineEma(get_input_int("MACD slow", 26));
+            _ta_ema_14 = pineforge::source::PineEma(get_input_int("MACD signal", 9));
+            _ta_ema_15 = pineforge::source::PineEma(get_input_int("Pressure period", 14));
+            _ta_ema_16 = pineforge::source::PineEma(get_input_int("Pressure smoothing", 5));
             _ta_initialized_ = true;
         }
-        auto [adx_v, p_di_v, m_di_v] = f_adx_chain_cs0(i_adx_len);
+        auto _tuple_result_0 = f_adx_chain_cs0(i_adx_len);
+        auto& [_tuple_result_0_elem_0, _tuple_result_0_elem_1, _tuple_result_0_elem_2] = _tuple_result_0;
+        adx_v = _tuple_result_0_elem_0;
+        p_di_v = _tuple_result_0_elem_1;
+        m_di_v = _tuple_result_0_elem_2;
         atr_v = (history_advances_new_bar() ? _ta_atr_6.compute(current_bar_.high, current_bar_.low, current_bar_.close, prev_chart_close()) : _ta_atr_6.recompute(current_bar_.high, current_bar_.low, current_bar_.close, prev_chart_close()));
         atr_avg = (history_advances_new_bar() ? _ta_sma_7.compute(atr_v) : _ta_sma_7.recompute(atr_v));
         vol_ratio = ((([&]{ auto _pna_l = (atr_avg); auto _pna_r = (0); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) && !_pfc_eq); }())) ? (((double)(atr_v) / (double)(atr_avg))) : (1.0));
@@ -1048,23 +1058,23 @@ public:
         macd_bear = (([&]{ auto _pna_l = (macd_hist[0]); auto _pna_r = (0); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l < _pfc_r) && !_pfc_eq); }()) && ([&]{ auto _pna_l = (macd_hist[0]); auto _pna_r = (macd_hist[1]); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l < _pfc_r) && !_pfc_eq); }()));
         mom_bull = 0;
         if (rsi_bull) {
-            mom_bull += 1;
+            mom_bull = [&](){ auto _pf_v = (([&]() { auto _pna_l = (mom_bull); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
         if (rsi_mom_up) {
-            mom_bull += 1;
+            mom_bull = [&](){ auto _pf_v = (([&]() { auto _pna_l = (mom_bull); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
         if (macd_bull) {
-            mom_bull += 1;
+            mom_bull = [&](){ auto _pf_v = (([&]() { auto _pna_l = (mom_bull); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
         mom_bear = 0;
         if (rsi_bear) {
-            mom_bear += 1;
+            mom_bear = [&](){ auto _pf_v = (([&]() { auto _pna_l = (mom_bear); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
         if (rsi_mom_dn) {
-            mom_bear += 1;
+            mom_bear = [&](){ auto _pf_v = (([&]() { auto _pna_l = (mom_bear); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
         if (macd_bear) {
-            mom_bear += 1;
+            mom_bear = [&](){ auto _pf_v = (([&]() { auto _pna_l = (mom_bear); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
         mom_bull_ok = ([&]{ auto _pna_l = (mom_bull); auto _pna_r = (2); return !is_na(_pna_l) && !is_na(_pna_r) && (_pna_l >= _pna_r); }());
         mom_bear_ok = ([&]{ auto _pna_l = (mom_bear); auto _pna_r = (2); return !is_na(_pna_l) && !is_na(_pna_r) && (_pna_l >= _pna_r); }());
@@ -1073,36 +1083,36 @@ public:
         press_r = (history_advances_new_bar() ? _ta_ema_15.compute(raw_press) : _ta_ema_15.recompute(raw_press));
         if (history_advances_new_bar()) press_s.push((history_advances_new_bar() ? _ta_ema_16.compute(press_r) : _ta_ema_16.recompute(press_r)));
         else press_s.update((history_advances_new_bar() ? _ta_ema_16.compute(press_r) : _ta_ema_16.recompute(press_r)));
-        press_mom = (press_s[0] - press_s[([&](){ auto _pf_idx_v = (i_press_mom); using _pf_idx_t = std::decay_t<decltype(_pf_idx_v)>; if constexpr (std::is_same_v<_pf_idx_t, bool>) return (int)_pf_idx_v; else return is_na(_pf_idx_v) ? na<int>() : (int)_pf_idx_v; }())]);
+        press_mom = (press_s[0] - press_s[([&](){ auto _pf_idx_v = (([&]() { auto _pf_idx_v = (i_press_mom); if constexpr (!std::is_same_v<std::decay_t<decltype(_pf_idx_v)>, bool>) { if (!is_na(_pf_idx_v) && (_pf_idx_v < 0 || _pf_idx_v > 10000)) pine_runtime_error(std::string("History reference at line 180: offset ") + std::to_string(_pf_idx_v) + ". The history offset must be a value between 0 and 10000."); } return _pf_idx_v; }())); using _pf_idx_t = std::decay_t<decltype(_pf_idx_v)>; if constexpr (std::is_same_v<_pf_idx_t, bool>) return (int)_pf_idx_v; else return is_na(_pf_idx_v) ? na<int>() : (int)_pf_idx_v; }())]);
         press_bull = (([&]{ auto _pna_l = (press_s[0]); auto _pna_r = ((0.5 + i_press_thr)); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) && !_pfc_eq); }()) || ([&]{ auto _pna_l = (press_mom); auto _pna_r = (i_press_thr); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) && !_pfc_eq); }()));
         press_bear = (([&]{ auto _pna_l = (press_s[0]); auto _pna_r = ((0.5 - i_press_thr)); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l < _pfc_r) && !_pfc_eq); }()) || ([&]{ auto _pna_l = (press_mom); auto _pna_r = ((-i_press_thr)); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l < _pfc_r) && !_pfc_eq); }()));
         bull_total = 0;
         if ((trending && di_bull)) {
-            bull_total += 2;
+            bull_total = [&](){ auto _pf_v = (([&]() { auto _pna_l = (bull_total); auto _pna_r = (2); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
         if (bias_bull) {
-            bull_total += 1;
+            bull_total = [&](){ auto _pf_v = (([&]() { auto _pna_l = (bull_total); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
         if (mom_bull_ok) {
-            bull_total += 1;
+            bull_total = [&](){ auto _pf_v = (([&]() { auto _pna_l = (bull_total); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
         if (press_bull) {
-            bull_total += 1;
+            bull_total = [&](){ auto _pf_v = (([&]() { auto _pna_l = (bull_total); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
         bear_total = 0;
         if ((trending && di_bear)) {
-            bear_total += 2;
+            bear_total = [&](){ auto _pf_v = (([&]() { auto _pna_l = (bear_total); auto _pna_r = (2); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
         if (bias_bear) {
-            bear_total += 1;
+            bear_total = [&](){ auto _pf_v = (([&]() { auto _pna_l = (bear_total); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
         if (mom_bear_ok) {
-            bear_total += 1;
+            bear_total = [&](){ auto _pf_v = (([&]() { auto _pna_l = (bear_total); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
         if (press_bear) {
-            bear_total += 1;
+            bear_total = [&](){ auto _pf_v = (([&]() { auto _pna_l = (bear_total); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         }
-        bars_since_trade = (bars_since_trade + 1);
+        bars_since_trade = [&](){ auto _pf_v = (([&]() { auto _pna_l = (bars_since_trade); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
         cooldown_ok = ([&]{ auto _pna_l = (bars_since_trade); auto _pna_r = (i_cooldown); return !is_na(_pna_l) && !is_na(_pna_r) && (_pna_l >= _pna_r); }());
         long_entry = (((([&]{ auto _pna_l = (bull_total); auto _pna_r = (5); return !is_na(_pna_l) && !is_na(_pna_r) && (_pna_l >= _pna_r); }()) && trending) && cooldown_ok) && ([&]{ auto _pna_l = (signed_position_size()); auto _pna_r = (0); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l < _pfc_r) || _pfc_eq); }()));
         short_entry = (((([&]{ auto _pna_l = (bear_total); auto _pna_r = (5); return !is_na(_pna_l) && !is_na(_pna_r) && (_pna_l >= _pna_r); }()) && trending) && cooldown_ok) && ([&]{ auto _pna_l = (signed_position_size()); auto _pna_r = (0); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) || _pfc_eq); }()));
@@ -1137,53 +1147,69 @@ public:
         _precalc__ta_ema_12.resize(n);
         _precalc__ta_ema_13.resize(n);
 
-        _ta_atr_6 = ta::ATR(get_input_int("ATR period", 14));
-        _ta_ema_8 = ta::EMA(get_input_int("Bias fast EMA", 21));
-        _ta_ema_9 = ta::EMA(get_input_int("Bias slow EMA", 55));
-        _ta_ema_10 = ta::EMA(get_input_int("Bias trend EMA", 200));
-        _ta_rsi_11 = ta::RSI(get_input_int("RSI period", 14));
-        _ta_ema_12 = ta::EMA(get_input_int("MACD fast", 12));
-        _ta_ema_13 = ta::EMA(get_input_int("MACD slow", 26));
+        _ta_atr_6 = pineforge::source::PineFixedAtr(get_input_int("ATR period", 14));
+        _ta_ema_8 = pineforge::source::PineEma(get_input_int("Bias fast EMA", 21));
+        _ta_ema_9 = pineforge::source::PineEma(get_input_int("Bias slow EMA", 55));
+        _ta_ema_10 = pineforge::source::PineEma(get_input_int("Bias trend EMA", 200));
+        _ta_rsi_11 = pineforge::source::PineFixedRsi(get_input_int("RSI period", 14));
+        _ta_ema_12 = pineforge::source::PineEma(get_input_int("MACD fast", 12));
+        _ta_ema_13 = pineforge::source::PineEma(get_input_int("MACD slow", 26));
 
         _s_high.clear();
         _s_low.clear();
 
-        for (int i = 0; i < n; ++i) {
-            _s_high.push(bars[i].high);
-            _s_low.push(bars[i].low);
-            if (_src_series_active_) {
-                const double _pc_o = bars[i].open;
-                const double _pc_h = bars[i].high;
-                const double _pc_l = bars[i].low;
-                const double _pc_c = bars[i].close;
-                const double _pc_v = bars[i].volume;
-                _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
-                _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
-                _src_hl2_.push((_pc_h + _pc_l) / 2.0);
-                _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
-                _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
-                _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+        try {
+            for (int i = 0; i < n; ++i) {
+                _s_high.push(bars[i].high);
+                _s_low.push(bars[i].low);
+                if (_src_series_active_) {
+                    const double _pc_o = bars[i].open;
+                    const double _pc_h = bars[i].high;
+                    const double _pc_l = bars[i].low;
+                    const double _pc_c = bars[i].close;
+                    const double _pc_v = bars[i].volume;
+                    _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
+                    _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
+                    _src_hl2_.push((_pc_h + _pc_l) / 2.0);
+                    _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
+                    _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
+                    _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+                }
+                _precalc__ta_atr_6[i] = _ta_atr_6.compute(bars[i].high, bars[i].low, bars[i].close, (i > 0 ? bars[i - 1].close : na<double>()));
+                _precalc__ta_ema_8[i] = _ta_ema_8.compute(bars[i].close);
+                _precalc__ta_ema_9[i] = _ta_ema_9.compute(bars[i].close);
+                _precalc__ta_ema_10[i] = _ta_ema_10.compute(bars[i].close);
+                _precalc__ta_rsi_11[i] = _ta_rsi_11.compute(bars[i].close);
+                _precalc__ta_ema_12[i] = _ta_ema_12.compute(bars[i].close);
+                _precalc__ta_ema_13[i] = _ta_ema_13.compute(bars[i].close);
             }
-            _precalc__ta_atr_6[i] = _ta_atr_6.compute(bars[i].high, bars[i].low, bars[i].close, (i > 0 ? bars[i - 1].close : na<double>()));
-            _precalc__ta_ema_8[i] = _ta_ema_8.compute(bars[i].close);
-            _precalc__ta_ema_9[i] = _ta_ema_9.compute(bars[i].close);
-            _precalc__ta_ema_10[i] = _ta_ema_10.compute(bars[i].close);
-            _precalc__ta_rsi_11[i] = _ta_rsi_11.compute(bars[i].close);
-            _precalc__ta_ema_12[i] = _ta_ema_12.compute(bars[i].close);
-            _precalc__ta_ema_13[i] = _ta_ema_13.compute(bars[i].close);
+            _use_precalc = true;
+        } catch (const std::exception& _pf_precalc_error) {
+            const auto* _pf_precalc_failure =
+                dynamic_cast<const pineforge::RunFailureInfo*>(&_pf_precalc_error);
+            if (!_pf_precalc_failure ||
+                _pf_precalc_failure->run_failure_code() !=
+                    pineforge::RunFailureCode::pine_invalid_argument) throw;
+            // The real bar path checks the length at the original call.
+            _precalc__ta_atr_6.clear();
+            _precalc__ta_ema_8.clear();
+            _precalc__ta_ema_9.clear();
+            _precalc__ta_ema_10.clear();
+            _precalc__ta_rsi_11.clear();
+            _precalc__ta_ema_12.clear();
+            _precalc__ta_ema_13.clear();
         }
 
-        _ta_atr_6 = ta::ATR(get_input_int("ATR period", 14));
-        _ta_ema_8 = ta::EMA(get_input_int("Bias fast EMA", 21));
-        _ta_ema_9 = ta::EMA(get_input_int("Bias slow EMA", 55));
-        _ta_ema_10 = ta::EMA(get_input_int("Bias trend EMA", 200));
-        _ta_rsi_11 = ta::RSI(get_input_int("RSI period", 14));
-        _ta_ema_12 = ta::EMA(get_input_int("MACD fast", 12));
-        _ta_ema_13 = ta::EMA(get_input_int("MACD slow", 26));
+        _ta_atr_6 = pineforge::source::PineFixedAtr(get_input_int("ATR period", 14));
+        _ta_ema_8 = pineforge::source::PineEma(get_input_int("Bias fast EMA", 21));
+        _ta_ema_9 = pineforge::source::PineEma(get_input_int("Bias slow EMA", 55));
+        _ta_ema_10 = pineforge::source::PineEma(get_input_int("Bias trend EMA", 200));
+        _ta_rsi_11 = pineforge::source::PineFixedRsi(get_input_int("RSI period", 14));
+        _ta_ema_12 = pineforge::source::PineEma(get_input_int("MACD fast", 12));
+        _ta_ema_13 = pineforge::source::PineEma(get_input_int("MACD slow", 26));
         _s_high.clear();
         _s_low.clear();
 
-        _use_precalc = true;
     }
 
 
@@ -1335,6 +1361,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":0,\"target\":\"short\"},{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":1,\"stop\":\"absent\"},{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":2,\"target\":\"long\"},{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"short\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":3,\"stop\":\"absent\"},{\"call\":\"close_all\",\"comment\":\"literal\",\"context\":\"straight\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":4}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":1},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"bar_index_\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"current_bar_\",\"fill_report\",\"get_input_double\",\"get_input_int\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"prev_chart_close\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_close\",\"strategy_entry\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

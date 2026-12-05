@@ -1,8 +1,12 @@
+#include <chrono>
 #include <pineforge/source/pine_strategy_host.hpp>
 #include <pineforge/ta.hpp>
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#include <pineforge/run_failure.hpp>
+#include <exception>
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -132,13 +136,50 @@ static inline std::string _pf_derive_country(const std::string& tickerid) {
 }
 // --- end syminfo derivation helpers ---
 
+inline constexpr int kLoopTimeLimitMs = 2000;
+
+struct _pf_LoopWatchdog {
+    static constexpr unsigned interval = 256;
+    struct State {
+        std::optional<std::int64_t> bar;
+        unsigned remaining = interval;
+    };
+    std::int64_t bar;
+    int line;
+    std::chrono::steady_clock::time_point deadline{};
+    State* state = nullptr;
+
+    unsigned begin(State& site) {
+        state = &site;
+        deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(::kLoopTimeLimitMs);
+        if (site.bar != bar) {
+            site.bar = bar;
+            site.remaining = interval;
+        }
+        // Bias by one: check after the Nth body, never before its side effects.
+        return site.remaining + 1;
+    }
+
+    [[gnu::noinline, gnu::cold]] unsigned poll() const {
+        if (std::chrono::steady_clock::now() >= deadline)
+            pine_runtime_error(std::string("Error on bar ") + std::to_string(bar)
+                + ": Pine line " + std::to_string(line) + ": loop time limit exceeded ("
+                + std::to_string(::kLoopTimeLimitMs) + " ms)");
+        return interval;
+    }
+
+    void finish(unsigned count) const {
+        state->remaining = count == 1 ? poll() : count - 1;
+    }
+};
+
 class GeneratedStrategy : public pineforge::source::PineStrategyHost {
 public:
     std::vector<bool> _req_sec_lower_tf_0{};
     std::unordered_map<std::string, Series<double>> _security_helper_series_;
-    ta::EMA _ta_ema_1;
+    pineforge::source::PineEma _ta_ema_1;
     std::vector<double> _precalc__ta_ema_1;
-    ta::EMA _ta_ema_2;
+    pineforge::source::PineEma _ta_ema_2;
     std::vector<double> _precalc__ta_ema_2;
     bool _use_precalc = false;
     std::vector<bool> ltfBullArr;
@@ -150,6 +191,7 @@ public:
     bool _ta_initialized_ = false;
     bool _inputs_initialized_ = false;
 
+    ::_pf_LoopWatchdog::State _pf_loop_watchdog_sites[1]{};
     struct _PFScriptState {
         decltype(GeneratedStrategy::_req_sec_lower_tf_0) _pf_value_0;
         decltype(GeneratedStrategy::_security_helper_series_) _pf_value_1;
@@ -188,7 +230,6 @@ public:
     void restore_script_state() override {
         if (!_pf_script_state_checkpoint_) return;
         this->_req_sec_lower_tf_0 = _pf_script_state_checkpoint_->_pf_value_0;
-        this->_security_helper_series_ = _pf_script_state_checkpoint_->_pf_value_1;
         this->_ta_ema_1 = _pf_script_state_checkpoint_->_pf_value_2;
         this->_ta_ema_2 = _pf_script_state_checkpoint_->_pf_value_3;
         this->ltfBullArr = _pf_script_state_checkpoint_->_pf_value_4;
@@ -451,6 +492,7 @@ public:
     void prepare_script_run(const Bar* bars, int n, bool allow_precalculation) override {
         _pf_require_settings_ok();
         _pf_script_state_checkpoint_.reset();
+        std::fill_n(this->_pf_loop_watchdog_sites, 1, ::_pf_LoopWatchdog::State{});
         this->_req_sec_lower_tf_0 = decltype(this->_req_sec_lower_tf_0){};
         this->_security_helper_series_ = decltype(this->_security_helper_series_){};
         this->_ta_ema_1 = decltype(this->_ta_ema_1)(9);
@@ -473,6 +515,8 @@ public:
         ltfBullArr = _req_sec_lower_tf_0;
         bullCount = 0;
         if (([&]{ auto _pna_l = ((double)ltfBullArr.size()); auto _pna_r = (0); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) && !_pfc_eq); }())) {
+            ::_pf_LoopWatchdog _pf_loop_watchdog_0{bar_index_, 31};
+            unsigned _pf_loop_count_0 = _pf_loop_watchdog_0.begin(this->_pf_loop_watchdog_sites[0]);
             int _for_start_0 = (0);
             int _for_end_0 = [&](){ auto _pf_v = ((((double)ltfBullArr.size() - 1))); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
             int _for_step_0 = (1);
@@ -480,10 +524,17 @@ public:
             if (_for_step_0 == 0) _for_step_0 = 1;
             const bool _for_down_0 = (_for_start_0 > _for_end_0);
             for (int i = _for_start_0; !is_na(_for_start_0) && !is_na(_for_end_0) && !is_na(_for_step_0) && (_for_down_0 ? (i >= _for_end_0) : (i <= _for_end_0)); i += (_for_down_0 ? -_for_step_0 : _for_step_0), _for_end_0 = [&](){ auto _pf_v = ((((double)ltfBullArr.size() - 1))); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }()) {
-                if ([&](auto&& __pf_array)->decltype(auto){ return [&](auto&& __pf_raw_index_value)->decltype(auto){ using __pf_raw_index_type=std::decay_t<decltype(__pf_raw_index_value)>; if constexpr(!std::is_same_v<__pf_raw_index_type,bool>) { if(is_na(__pf_raw_index_value)) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index na is out of bounds. Array size is ")+ std::to_string((int64_t)__pf_array.size())); } if constexpr(std::is_floating_point_v<__pf_raw_index_type>) { if(!std::isfinite(__pf_raw_index_value)) { std::string __pf_raw_index_text=__pf_raw_index_value>0?"inf":"-inf"; _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+__pf_raw_index_text+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } long double __pf_raw_index_wide=(long double)__pf_raw_index_value; if(__pf_raw_index_wide<(long double)std::numeric_limits<int64_t>::min()||__pf_raw_index_wide>(long double)std::numeric_limits<int64_t>::max()) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+ std::to_string((double)__pf_raw_index_value)+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } int64_t __pf_raw_index=(int64_t)__pf_raw_index_value; int64_t __pf_array_size=(int64_t)__pf_array.size(); int64_t __pf_array_index=__pf_raw_index<0?__pf_raw_index+__pf_array_size:__pf_raw_index; if(__pf_array_index<0||__pf_array_index>=__pf_array_size) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+std::to_string(__pf_raw_index)+" is out of bounds. Array size is "+std::to_string(__pf_array_size)); if constexpr(std::is_lvalue_reference_v<decltype(__pf_array)>) return (__pf_array[(size_t)__pf_array_index]); else { using __pf_array_value_type=typename std::decay_t<decltype(__pf_array)>::value_type; return __pf_array_value_type(__pf_array[(size_t)__pf_array_index]); } }((i)); }((ltfBullArr))) {
-                    bullCount = (bullCount + 1);
+#if defined(__GNUC__) || defined(__clang__)
+                if (::__builtin_expect(--_pf_loop_count_0 == 0, 0))
+#else
+                if (--_pf_loop_count_0 == 0)
+#endif
+                    _pf_loop_count_0 = _pf_loop_watchdog_0.poll();
+                if ([&](auto&& __pf_array)->decltype(auto){ return [&](auto&& __pf_raw_index_value)->decltype(auto){ using __pf_array_value_type=typename std::decay_t<decltype(__pf_array)>::value_type; using _pf_array_index_type=std::decay_t<decltype(__pf_raw_index_value)>; if constexpr(std::is_floating_point_v<__pf_array_value_type> && std::is_integral_v<_pf_array_index_type> && !std::is_same_v<_pf_array_index_type,bool>) { if(is_na(__pf_raw_index_value)) return na<__pf_array_value_type>(); } using __pf_raw_index_type=std::decay_t<decltype(__pf_raw_index_value)>; if constexpr(!std::is_same_v<__pf_raw_index_type,bool>) { if(is_na(__pf_raw_index_value)) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index na is out of bounds. Array size is ")+ std::to_string((int64_t)__pf_array.size())); } if constexpr(std::is_floating_point_v<__pf_raw_index_type>) { if(!std::isfinite(__pf_raw_index_value)) { std::string __pf_raw_index_text=__pf_raw_index_value>0?"inf":"-inf"; _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+__pf_raw_index_text+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } long double __pf_raw_index_wide=(long double)__pf_raw_index_value; if(__pf_raw_index_wide<(long double)std::numeric_limits<int64_t>::min()||__pf_raw_index_wide>(long double)std::numeric_limits<int64_t>::max()) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+ std::to_string((double)__pf_raw_index_value)+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } int64_t __pf_raw_index=(int64_t)__pf_raw_index_value; int64_t __pf_array_size=(int64_t)__pf_array.size(); int64_t __pf_array_index=__pf_raw_index<0?__pf_raw_index+__pf_array_size:__pf_raw_index; if(__pf_array_index<0||__pf_array_index>=__pf_array_size) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+std::to_string(__pf_raw_index)+" is out of bounds. Array size is "+std::to_string(__pf_array_size)); if constexpr(std::is_floating_point_v<__pf_array_value_type>) return __pf_array_value_type(__pf_array[(size_t)__pf_array_index]); else if constexpr(std::is_lvalue_reference_v<decltype(__pf_array)>) return (__pf_array[(size_t)__pf_array_index]); else return __pf_array_value_type(__pf_array[(size_t)__pf_array_index]); }((i)); }((ltfBullArr))) {
+                    bullCount = [&](){ auto _pf_v = (([&]() { auto _pna_l = (bullCount); auto _pna_r = (1); using _pf_val_t = std::conditional_t<std::is_integral_v<decltype((_pna_l + _pna_r))>, int64_t, decltype((_pna_l + _pna_r))>; return ([](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_l) || [](auto _pf_v) { if constexpr (std::is_integral_v<decltype(_pf_v)> && !std::is_same_v<decltype(_pf_v), bool>) return is_na(_pf_v); else return false; }(_pna_r)) ? na<_pf_val_t>() : (static_cast<_pf_val_t>(_pna_l) + static_cast<_pf_val_t>(_pna_r)); }())); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
                 }
             }
+            _pf_loop_watchdog_0.finish(_pf_loop_count_0);
         }
         emaFast = (history_advances_new_bar() ? _ta_ema_1.compute(current_bar_.close) : _ta_ema_1.recompute(current_bar_.close));
         emaSlow = (history_advances_new_bar() ? _ta_ema_2.compute(current_bar_.close) : _ta_ema_2.recompute(current_bar_.close));
@@ -504,32 +555,43 @@ public:
         _precalc__ta_ema_1.resize(n);
         _precalc__ta_ema_2.resize(n);
 
-        _ta_ema_1 = ta::EMA(9);
-        _ta_ema_2 = ta::EMA(21);
+        _ta_ema_1 = pineforge::source::PineEma(9);
+        _ta_ema_2 = pineforge::source::PineEma(21);
 
 
-        for (int i = 0; i < n; ++i) {
-            if (_src_series_active_) {
-                const double _pc_o = bars[i].open;
-                const double _pc_h = bars[i].high;
-                const double _pc_l = bars[i].low;
-                const double _pc_c = bars[i].close;
-                const double _pc_v = bars[i].volume;
-                _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
-                _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
-                _src_hl2_.push((_pc_h + _pc_l) / 2.0);
-                _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
-                _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
-                _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+        try {
+            for (int i = 0; i < n; ++i) {
+                if (_src_series_active_) {
+                    const double _pc_o = bars[i].open;
+                    const double _pc_h = bars[i].high;
+                    const double _pc_l = bars[i].low;
+                    const double _pc_c = bars[i].close;
+                    const double _pc_v = bars[i].volume;
+                    _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
+                    _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
+                    _src_hl2_.push((_pc_h + _pc_l) / 2.0);
+                    _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
+                    _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
+                    _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+                }
+                _precalc__ta_ema_1[i] = _ta_ema_1.compute(bars[i].close);
+                _precalc__ta_ema_2[i] = _ta_ema_2.compute(bars[i].close);
             }
-            _precalc__ta_ema_1[i] = _ta_ema_1.compute(bars[i].close);
-            _precalc__ta_ema_2[i] = _ta_ema_2.compute(bars[i].close);
+            _use_precalc = true;
+        } catch (const std::exception& _pf_precalc_error) {
+            const auto* _pf_precalc_failure =
+                dynamic_cast<const pineforge::RunFailureInfo*>(&_pf_precalc_error);
+            if (!_pf_precalc_failure ||
+                _pf_precalc_failure->run_failure_code() !=
+                    pineforge::RunFailureCode::pine_invalid_argument) throw;
+            // The real bar path checks the length at the original call.
+            _precalc__ta_ema_1.clear();
+            _precalc__ta_ema_2.clear();
         }
 
-        _ta_ema_1 = ta::EMA(9);
-        _ta_ema_2 = ta::EMA(21);
+        _ta_ema_1 = pineforge::source::PineEma(9);
+        _ta_ema_2 = pineforge::source::PineEma(21);
 
-        _use_precalc = true;
     }
 
 
@@ -691,7 +753,15 @@ extern "C" {
         if (required) *required = 0;
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
-            ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"literal\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":1,\"target\":\"long\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":0},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"clear_security\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"configure_security_evaluators\",\"current_bar_\",\"evaluate_security\",\"fill_report\",\"history_advances_new_bar\",\"input_tf_\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"register_security_lower_tf_eval\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"security_eval_states_\",\"security_lower_tf_sub_bar_index\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_close\",\"strategy_entry\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+            ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"literal\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":1,\"target\":\"long\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":0},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"bar_index_\",\"clear_security\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"configure_security_evaluators\",\"current_bar_\",\"evaluate_security\",\"fill_report\",\"history_advances_new_bar\",\"input_tf_\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"register_security_lower_tf_eval\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"security_eval_states_\",\"security_lower_tf_sub_bar_index\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_close\",\"strategy_entry\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

@@ -3,6 +3,9 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#include <pineforge/run_failure.hpp>
+#include <exception>
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -62,23 +65,28 @@ decltype(auto) _pf_invariant_at(Container& container, Index index) {
 #define _PF_SETTING_FAILURE(strategy, entrypoint, message, reason) (strategy)->_pf_record_setting_failure(entrypoint, message)
 #endif
 
-#ifdef PF_KC_HAS_USE_TRUE_RANGE
 class _PFKC {
-    ta::KC impl_;
+    pineforge::source::PineKc impl_;
 public:
     _PFKC(int length, double mult, bool use_true_range = true) : impl_(length, mult, use_true_range) {}
-    ta::KCResult compute(double src, double high, double low, double close) { bool _pf_prior = ta::ema_na_warmup_flag(); ta::ema_na_warmup_flag() = true; auto _pf_out = impl_.compute(src, high, low, close); ta::ema_na_warmup_flag() = _pf_prior; return _pf_out; }
-    ta::KCResult recompute(double src, double high, double low, double close) { bool _pf_prior = ta::ema_na_warmup_flag(); ta::ema_na_warmup_flag() = true; auto _pf_out = impl_.recompute(src, high, low, close); ta::ema_na_warmup_flag() = _pf_prior; return _pf_out; }
+    void observe_owned_storage(pineforge::OwnedStorage& out) const noexcept { impl_.observe_owned_storage(out); }
+    ta::KCResult compute(double src, double high, double low, double close) {
+        struct _pf_seed_scope {
+            bool _pf_prior = ta::ema_na_warmup_flag();
+            _pf_seed_scope() { ta::ema_na_warmup_flag() = true; }
+            ~_pf_seed_scope() { ta::ema_na_warmup_flag() = _pf_prior; }
+        } _pf_seed;
+        return impl_.compute(src, high, low, close);
+    }
+    ta::KCResult recompute(double src, double high, double low, double close) {
+        struct _pf_seed_scope {
+            bool _pf_prior = ta::ema_na_warmup_flag();
+            _pf_seed_scope() { ta::ema_na_warmup_flag() = true; }
+            ~_pf_seed_scope() { ta::ema_na_warmup_flag() = _pf_prior; }
+        } _pf_seed;
+        return impl_.recompute(src, high, low, close);
+    }
 };
-#else
-class _PFKC {
-    ta::KC impl_;
-public:
-    _PFKC(int length, double mult, bool = true) : impl_(length, mult) {}
-    ta::KCResult compute(double src, double high, double low, double close) { bool _pf_prior = ta::ema_na_warmup_flag(); ta::ema_na_warmup_flag() = true; auto _pf_out = impl_.compute(src, high, low, close); ta::ema_na_warmup_flag() = _pf_prior; return _pf_out; }
-    ta::KCResult recompute(double src, double high, double low, double close) { bool _pf_prior = ta::ema_na_warmup_flag(); ta::ema_na_warmup_flag() = true; auto _pf_out = impl_.recompute(src, high, low, close); ta::ema_na_warmup_flag() = _pf_prior; return _pf_out; }
-};
-#endif
 
 // --- syminfo derivation helpers (PineForge G2) ---
 static inline std::string _pf_derive_prefix(const std::string& tickerid) {
@@ -568,13 +576,13 @@ public:
         }
         src = get_input_source("Source", _src_close_)[0];
         auto _result__ta_bb_1 = (history_advances_new_bar() ? _ta_bb_1.compute(src) : _ta_bb_1.recompute(src));
-        double bbMid = _result__ta_bb_1.middle;
-        double bbUpper = _result__ta_bb_1.upper;
-        double bbLower = _result__ta_bb_1.lower;
+        bbMid = _result__ta_bb_1.middle;
+        bbUpper = _result__ta_bb_1.upper;
+        bbLower = _result__ta_bb_1.lower;
         auto _result__ta_kc_2 = (history_advances_new_bar() ? _ta_kc_2.compute(src, current_bar_.high, current_bar_.low, current_bar_.close) : _ta_kc_2.recompute(src, current_bar_.high, current_bar_.low, current_bar_.close));
-        double kcMid = _result__ta_kc_2.middle;
-        double kcUpper = _result__ta_kc_2.upper;
-        double kcLower = _result__ta_kc_2.lower;
+        kcMid = _result__ta_kc_2.middle;
+        kcUpper = _result__ta_kc_2.upper;
+        kcLower = _result__ta_kc_2.lower;
         sqzOn = (([&]{ auto _pna_l = (bbLower); auto _pna_r = (kcLower); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) && !_pfc_eq); }()) && ([&]{ auto _pna_l = (bbUpper); auto _pna_r = (kcUpper); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l < _pfc_r) && !_pfc_eq); }()));
         sqzOff = (([&]{ auto _pna_l = (bbLower); auto _pna_r = (kcLower); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l < _pfc_r) && !_pfc_eq); }()) || ([&]{ auto _pna_l = (bbUpper); auto _pna_r = (kcUpper); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) && !_pfc_eq); }()));
         mom = (history_advances_new_bar() ? _ta_linreg_3.compute((src - bbMid), 0) : _ta_linreg_3.recompute((src - bbMid), 0));
@@ -613,23 +621,35 @@ public:
         _src_hl2_.clear(); _src_hlc3_.clear();
         _src_ohlc4_.clear(); _src_hlcc4_.clear();
 
-        for (int i = 0; i < n; ++i) {
-            if (_src_series_active_) {
-                const double _pc_o = bars[i].open;
-                const double _pc_h = bars[i].high;
-                const double _pc_l = bars[i].low;
-                const double _pc_c = bars[i].close;
-                const double _pc_v = bars[i].volume;
-                _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
-                _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
-                _src_hl2_.push((_pc_h + _pc_l) / 2.0);
-                _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
-                _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
-                _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+        try {
+            for (int i = 0; i < n; ++i) {
+                if (_src_series_active_) {
+                    const double _pc_o = bars[i].open;
+                    const double _pc_h = bars[i].high;
+                    const double _pc_l = bars[i].low;
+                    const double _pc_c = bars[i].close;
+                    const double _pc_v = bars[i].volume;
+                    _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
+                    _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
+                    _src_hl2_.push((_pc_h + _pc_l) / 2.0);
+                    _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
+                    _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
+                    _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+                }
+                src = get_input_source("Source", _src_close_)[0];
+                _precalc__ta_bb_1[i] = _ta_bb_1.compute(src);
+                _precalc__ta_kc_2[i] = _ta_kc_2.compute(src, bars[i].high, bars[i].low, bars[i].close);
             }
-            src = get_input_source("Source", _src_close_)[0];
-            _precalc__ta_bb_1[i] = _ta_bb_1.compute(src);
-            _precalc__ta_kc_2[i] = _ta_kc_2.compute(src, bars[i].high, bars[i].low, bars[i].close);
+            _use_precalc = true;
+        } catch (const std::exception& _pf_precalc_error) {
+            const auto* _pf_precalc_failure =
+                dynamic_cast<const pineforge::RunFailureInfo*>(&_pf_precalc_error);
+            if (!_pf_precalc_failure ||
+                _pf_precalc_failure->run_failure_code() !=
+                    pineforge::RunFailureCode::pine_invalid_argument) throw;
+            // The real bar path checks the length at the original call.
+            _precalc__ta_bb_1.clear();
+            _precalc__ta_kc_2.clear();
         }
 
         _ta_bb_1 = ta::BB(get_input_int("BB Length", 20), get_input_double("BB Multiplier", 2.0));
@@ -639,7 +659,6 @@ public:
         _src_hl2_.clear(); _src_hlc3_.clear();
         _src_ohlc4_.clear(); _src_hlcc4_.clear();
 
-        _use_precalc = true;
     }
 
 
@@ -791,6 +810,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"absent\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"entry\",\"comment\":\"absent\",\"context\":\"straight\",\"direction\":\"short\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":1,\"stop\":\"absent\"},{\"call\":\"close\",\"comment\":\"absent\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":2,\"target\":\"long\"},{\"call\":\"close\",\"comment\":\"absent\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":3,\"target\":\"short\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":1},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"current_bar_\",\"fill_report\",\"get_input_double\",\"get_input_int\",\"get_input_source\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_close\",\"strategy_entry\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

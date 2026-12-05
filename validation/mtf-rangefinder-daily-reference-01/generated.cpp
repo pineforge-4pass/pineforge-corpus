@@ -3,6 +3,12 @@
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#ifndef PINEFORGE_HAS_PINE_FIXED_LENGTH
+#error "generated code requires the paired pineforge-engine fixed-length adapters (PINEFORGE_HAS_PINE_FIXED_LENGTH)"
+#endif
+#include <pineforge/run_failure.hpp>
+#include <exception>
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -139,7 +145,7 @@ public:
     Series<double> _sec0_hist_high;
     Series<double> _sec0_hist_low;
     std::unordered_map<std::string, Series<double>> _security_helper_series_;
-    ta::ATR _ta_atr_1;
+    pineforge::source::PineFixedAtr _ta_atr_1;
     std::vector<double> _precalc__ta_atr_1;
     ta::Crossover _ta_crossover_2;
     bool _use_precalc = false;
@@ -218,9 +224,6 @@ public:
         if (!_pf_script_state_checkpoint_) return;
         this->_req_sec_0_0 = _pf_script_state_checkpoint_->_pf_value_0;
         this->_req_sec_0_1 = _pf_script_state_checkpoint_->_pf_value_1;
-        this->_sec0_hist_high = _pf_script_state_checkpoint_->_pf_value_2;
-        this->_sec0_hist_low = _pf_script_state_checkpoint_->_pf_value_3;
-        this->_security_helper_series_ = _pf_script_state_checkpoint_->_pf_value_4;
         this->_ta_atr_1 = _pf_script_state_checkpoint_->_pf_value_5;
         this->_ta_crossover_2 = _pf_script_state_checkpoint_->_pf_value_6;
         this->_s_high = _pf_script_state_checkpoint_->_pf_value_7;
@@ -541,7 +544,7 @@ public:
             _inputs_initialized_ = true;
         }
         if (!_ta_initialized_) {
-            _ta_atr_1 = ta::ATR(get_input_int("ATR Length", 17));
+            _ta_atr_1 = pineforge::source::PineFixedAtr(get_input_int("ATR Length", 17));
             _ta_initialized_ = true;
         }
         auto _tuple_result_0 = std::make_tuple(_req_sec_0_0, _req_sec_0_1);
@@ -567,35 +570,45 @@ public:
 
         _precalc__ta_atr_1.resize(n);
 
-        _ta_atr_1 = ta::ATR(get_input_int("ATR Length", 17));
+        _ta_atr_1 = pineforge::source::PineFixedAtr(get_input_int("ATR Length", 17));
 
         _s_high.clear();
         _s_low.clear();
 
-        for (int i = 0; i < n; ++i) {
-            _s_high.push(bars[i].high);
-            _s_low.push(bars[i].low);
-            if (_src_series_active_) {
-                const double _pc_o = bars[i].open;
-                const double _pc_h = bars[i].high;
-                const double _pc_l = bars[i].low;
-                const double _pc_c = bars[i].close;
-                const double _pc_v = bars[i].volume;
-                _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
-                _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
-                _src_hl2_.push((_pc_h + _pc_l) / 2.0);
-                _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
-                _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
-                _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+        try {
+            for (int i = 0; i < n; ++i) {
+                _s_high.push(bars[i].high);
+                _s_low.push(bars[i].low);
+                if (_src_series_active_) {
+                    const double _pc_o = bars[i].open;
+                    const double _pc_h = bars[i].high;
+                    const double _pc_l = bars[i].low;
+                    const double _pc_c = bars[i].close;
+                    const double _pc_v = bars[i].volume;
+                    _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
+                    _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
+                    _src_hl2_.push((_pc_h + _pc_l) / 2.0);
+                    _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
+                    _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
+                    _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+                }
+                _precalc__ta_atr_1[i] = _ta_atr_1.compute(bars[i].high, bars[i].low, bars[i].close, (i > 0 ? bars[i - 1].close : na<double>()));
             }
-            _precalc__ta_atr_1[i] = _ta_atr_1.compute(bars[i].high, bars[i].low, bars[i].close, (i > 0 ? bars[i - 1].close : na<double>()));
+            _use_precalc = true;
+        } catch (const std::exception& _pf_precalc_error) {
+            const auto* _pf_precalc_failure =
+                dynamic_cast<const pineforge::RunFailureInfo*>(&_pf_precalc_error);
+            if (!_pf_precalc_failure ||
+                _pf_precalc_failure->run_failure_code() !=
+                    pineforge::RunFailureCode::pine_invalid_argument) throw;
+            // The real bar path checks the length at the original call.
+            _precalc__ta_atr_1.clear();
         }
 
-        _ta_atr_1 = ta::ATR(get_input_int("ATR Length", 17));
+        _ta_atr_1 = pineforge::source::PineFixedAtr(get_input_int("ATR Length", 17));
         _s_high.clear();
         _s_low.clear();
 
-        _use_precalc = true;
     }
 
 
@@ -610,7 +623,7 @@ public:
 
     void evaluate_security(int sec_id, const Bar& bar, bool is_complete) override {
         if (!_ta_initialized_) {
-            _ta_atr_1 = ta::ATR(get_input_int("ATR Length", 17));
+            _ta_atr_1 = pineforge::source::PineFixedAtr(get_input_int("ATR Length", 17));
             _ta_initialized_ = true;
         }
         switch (sec_id) {
@@ -769,6 +782,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"entry\",\"comment\":\"absent\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":0,\"stop\":\"absent\"},{\"call\":\"close\",\"comment\":\"dynamic\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":1,\"target\":\"long\"}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":0},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"clear_security\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"configure_security_evaluators\",\"current_bar_\",\"evaluate_security\",\"fill_report\",\"get_input_double\",\"get_input_int\",\"history_advances_new_bar\",\"input_tf_\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"position_entry_price_\",\"prepare_script_run\",\"prev_chart_close\",\"register_security_eval\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"security_eval_states_\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_close\",\"strategy_entry\",\"stream_phase_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.05,\"default_qty_type\":\"fixed\",\"default_qty_value\":2.0,\"initial_capital\":100000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":0,\"slippage\":1},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif

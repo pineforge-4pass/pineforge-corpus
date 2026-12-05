@@ -71,8 +71,8 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: pineforge-4pass/pineforge-engine
-          # Engine v1.14.0. Move this pin deliberately, in the change that adapts the corpus to the newer engine.
-          ref: 665fc4ddc024951dd1c911ad5de9839a5c91e2e4
+          # Engine main 82e8e316, whose codegen pin (c6d59a49) generated the corpus generated.cpp files. Move this pin deliberately, in the change that adapts the corpus to the newer engine.
+          ref: 82e8e31634925cfcfea5cf544816bb1ba1420f92
           path: engine
           fetch-depth: 1
           persist-credentials: false

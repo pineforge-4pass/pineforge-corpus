@@ -1,8 +1,15 @@
+#include <chrono>
 #include <pineforge/source/pine_strategy_host.hpp>
 #include <pineforge/ta.hpp>
 #if __has_include(<pineforge/checked_settings.hpp>)
 #include <pineforge/checked_settings.hpp>
 #endif
+#include <pineforge/source/pine_ta_length.hpp>
+#ifndef PINEFORGE_HAS_PINE_FIXED_LENGTH
+#error "generated code requires the paired pineforge-engine fixed-length adapters (PINEFORGE_HAS_PINE_FIXED_LENGTH)"
+#endif
+#include <pineforge/run_failure.hpp>
+#include <exception>
 #include <pineforge/math.hpp>
 #include <pineforge/series.hpp>
 #include <pineforge/na.hpp>
@@ -137,18 +144,55 @@ static inline std::string _pf_derive_country(const std::string& tickerid) {
 }
 // --- end syminfo derivation helpers ---
 
+inline constexpr int kLoopTimeLimitMs = 2000;
+
+struct _pf_LoopWatchdog {
+    static constexpr unsigned interval = 256;
+    struct State {
+        std::optional<std::int64_t> bar;
+        unsigned remaining = interval;
+    };
+    std::int64_t bar;
+    int line;
+    std::chrono::steady_clock::time_point deadline{};
+    State* state = nullptr;
+
+    unsigned begin(State& site) {
+        state = &site;
+        deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(::kLoopTimeLimitMs);
+        if (site.bar != bar) {
+            site.bar = bar;
+            site.remaining = interval;
+        }
+        // Bias by one: check after the Nth body, never before its side effects.
+        return site.remaining + 1;
+    }
+
+    [[gnu::noinline, gnu::cold]] unsigned poll() const {
+        if (std::chrono::steady_clock::now() >= deadline)
+            pine_runtime_error(std::string("Error on bar ") + std::to_string(bar)
+                + ": Pine line " + std::to_string(line) + ": loop time limit exceeded ("
+                + std::to_string(::kLoopTimeLimitMs) + " ms)");
+        return interval;
+    }
+
+    void finish(unsigned count) const {
+        state->remaining = count == 1 ? poll() : count - 1;
+    }
+};
+
 class GeneratedStrategy : public pineforge::source::PineStrategyHost {
 public:
-    ta::ATR _ta_atr_1;
+    pineforge::source::PineFixedAtr _ta_atr_1;
     std::vector<double> _precalc__ta_atr_1;
     ta::PivotHigh _ta_pivothigh_2;
     std::vector<double> _precalc__ta_pivothigh_2;
     ta::PivotLow _ta_pivotlow_3;
     std::vector<double> _precalc__ta_pivotlow_3;
-    ta::RSI _ta_rsi_4;
+    pineforge::source::PineFixedRsi _ta_rsi_4;
     std::vector<double> _precalc__ta_rsi_4;
-    ta::EMA _ta_ema_5;
-    ta::SMA _ta_sma_6;
+    pineforge::source::PineEma _ta_ema_5;
+    pineforge::source::PineFixedSma _ta_sma_6;
     std::vector<double> _precalc__ta_sma_6;
     ta::StdDev _ta_stdev_7;
     std::vector<double> _precalc__ta_stdev_7;
@@ -157,10 +201,10 @@ public:
     std::vector<double> _precalc__ta_change_9;
     ta::Change _ta_change_10;
     std::vector<double> _precalc__ta_change_10;
-    ta::RMA _ta_rma_11;
-    ta::RMA _ta_rma_12;
-    ta::RMA _ta_rma_13;
-    ta::RMA _ta_rma_14;
+    pineforge::source::PineFixedRma _ta_rma_11;
+    pineforge::source::PineFixedRma _ta_rma_12;
+    pineforge::source::PineFixedRma _ta_rma_13;
+    pineforge::source::PineFixedRma _ta_rma_14;
     bool _use_precalc = false;
     Series<double> _s_close;
     Series<double> _s_high;
@@ -224,6 +268,7 @@ public:
     bool _ta_initialized_ = false;
     bool _inputs_initialized_ = false;
 
+    ::_pf_LoopWatchdog::State _pf_loop_watchdog_sites[2]{};
     struct _PFScriptState {
         decltype(GeneratedStrategy::_ta_atr_1) _pf_value_0;
         decltype(GeneratedStrategy::_ta_pivothigh_2) _pf_value_1;
@@ -738,6 +783,7 @@ public:
     void prepare_script_run(const Bar* bars, int n, bool allow_precalculation) override {
         _pf_require_settings_ok();
         _pf_script_state_checkpoint_.reset();
+        std::fill_n(this->_pf_loop_watchdog_sites, 2, ::_pf_LoopWatchdog::State{});
         this->_ta_atr_1 = decltype(this->_ta_atr_1)(14);
         this->_precalc__ta_atr_1 = decltype(this->_precalc__ta_atr_1){};
         this->_ta_pivothigh_2 = decltype(this->_ta_pivothigh_2)(5, 5);
@@ -857,13 +903,13 @@ public:
         if (!_ta_initialized_) {
             _ta_pivothigh_2 = ta::PivotHigh(get_input_int("Pivot strength", 5), get_input_int("Pivot strength", 5));
             _ta_pivotlow_3 = ta::PivotLow(get_input_int("Pivot strength", 5), get_input_int("Pivot strength", 5));
-            _ta_rsi_4 = ta::RSI(get_input_int("RSI length", 14));
-            _ta_sma_6 = ta::SMA(get_input_int("Volume MA length", 20));
+            _ta_rsi_4 = pineforge::source::PineFixedRsi(get_input_int("RSI length", 14));
+            _ta_sma_6 = pineforge::source::PineFixedSma(get_input_int("Volume MA length", 20));
             _ta_sum_8 = math::Sum(get_input_int("Cum-delta window", 10));
-            _ta_rma_11 = ta::RMA(get_input_int("ADX length", 14));
-            _ta_rma_12 = ta::RMA(get_input_int("ADX length", 14));
-            _ta_rma_13 = ta::RMA(get_input_int("ADX length", 14));
-            _ta_rma_14 = ta::RMA(get_input_int("ADX length", 14));
+            _ta_rma_11 = pineforge::source::PineFixedRma(get_input_int("ADX length", 14));
+            _ta_rma_12 = pineforge::source::PineFixedRma(get_input_int("ADX length", 14));
+            _ta_rma_13 = pineforge::source::PineFixedRma(get_input_int("ADX length", 14));
+            _ta_rma_14 = pineforge::source::PineFixedRma(get_input_int("ADX length", 14));
             _ta_initialized_ = true;
         }
         atr_v = (history_advances_new_bar() ? _ta_atr_1.compute(current_bar_.high, current_bar_.low, current_bar_.close, prev_chart_close()) : _ta_atr_1.recompute(current_bar_.high, current_bar_.low, current_bar_.close, prev_chart_close()));
@@ -890,14 +936,25 @@ public:
             z_bot.push_back(current_bar_.high);
             z_isb.push_back(false);
         }
+        ::_pf_LoopWatchdog _pf_loop_watchdog_0{bar_index_, 104};
+        unsigned _pf_loop_count_0 = _pf_loop_watchdog_0.begin(this->_pf_loop_watchdog_sites[0]);
         while (([&]{ auto _pna_l = ((double)z_top.size()); auto _pna_r = (30); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) && !_pfc_eq); }())) {
+#if defined(__GNUC__) || defined(__clang__)
+            if (::__builtin_expect(--_pf_loop_count_0 == 0, 0))
+#else
+            if (--_pf_loop_count_0 == 0)
+#endif
+                _pf_loop_count_0 = _pf_loop_watchdog_0.poll();
             [&](auto&& __pf_array){ if(__pf_array.empty()) _PF_ARRAY_STOP("empty_array_access", "shift", "Cannot use shift() if array is empty."); using __pf_array_value_type=typename std::decay_t<decltype(__pf_array)>::value_type; __pf_array_value_type __pf_array_value=__pf_array.front(); __pf_array.erase(__pf_array.begin()); return __pf_array_value; }((z_top));
             [&](auto&& __pf_array){ if(__pf_array.empty()) _PF_ARRAY_STOP("empty_array_access", "shift", "Cannot use shift() if array is empty."); using __pf_array_value_type=typename std::decay_t<decltype(__pf_array)>::value_type; __pf_array_value_type __pf_array_value=__pf_array.front(); __pf_array.erase(__pf_array.begin()); return __pf_array_value; }((z_bot));
             [&](auto&& __pf_array){ if(__pf_array.empty()) _PF_ARRAY_STOP("empty_array_access", "shift", "Cannot use shift() if array is empty."); using __pf_array_value_type=typename std::decay_t<decltype(__pf_array)>::value_type; __pf_array_value_type __pf_array_value=__pf_array.front(); __pf_array.erase(__pf_array.begin()); return __pf_array_value; }((z_isb));
         }
+        _pf_loop_watchdog_0.finish(_pf_loop_count_0);
         in_bull_fvg = false;
         in_bear_fvg = false;
         if (([&]{ auto _pna_l = ((double)z_top.size()); auto _pna_r = (0); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) && !_pfc_eq); }())) {
+            ::_pf_LoopWatchdog _pf_loop_watchdog_1{bar_index_, 112};
+            unsigned _pf_loop_count_1 = _pf_loop_watchdog_1.begin(this->_pf_loop_watchdog_sites[1]);
             int _for_start_0 = (0);
             int _for_end_0 = [&](){ auto _pf_v = ((((double)z_top.size() - 1))); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }();
             int _for_step_0 = (1);
@@ -905,9 +962,15 @@ public:
             if (_for_step_0 == 0) _for_step_0 = 1;
             const bool _for_down_0 = (_for_start_0 > _for_end_0);
             for (int k = _for_start_0; !is_na(_for_start_0) && !is_na(_for_end_0) && !is_na(_for_step_0) && (_for_down_0 ? (k >= _for_end_0) : (k <= _for_end_0)); k += (_for_down_0 ? -_for_step_0 : _for_step_0), _for_end_0 = [&](){ auto _pf_v = ((((double)z_top.size() - 1))); if constexpr (std::is_floating_point_v<decltype(_pf_v)>) return (_pf_v >= -2147483648.0 && _pf_v < 2147483648.0) ? (int)_pf_v : na<int>(); else return is_na(_pf_v) ? na<int>() : (int)_pf_v; }()) {
-                double t = [&](auto&& __pf_array)->decltype(auto){ return [&](auto&& __pf_raw_index_value)->decltype(auto){ using __pf_raw_index_type=std::decay_t<decltype(__pf_raw_index_value)>; if constexpr(!std::is_same_v<__pf_raw_index_type,bool>) { if(is_na(__pf_raw_index_value)) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index na is out of bounds. Array size is ")+ std::to_string((int64_t)__pf_array.size())); } if constexpr(std::is_floating_point_v<__pf_raw_index_type>) { if(!std::isfinite(__pf_raw_index_value)) { std::string __pf_raw_index_text=__pf_raw_index_value>0?"inf":"-inf"; _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+__pf_raw_index_text+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } long double __pf_raw_index_wide=(long double)__pf_raw_index_value; if(__pf_raw_index_wide<(long double)std::numeric_limits<int64_t>::min()||__pf_raw_index_wide>(long double)std::numeric_limits<int64_t>::max()) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+ std::to_string((double)__pf_raw_index_value)+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } int64_t __pf_raw_index=(int64_t)__pf_raw_index_value; int64_t __pf_array_size=(int64_t)__pf_array.size(); int64_t __pf_array_index=__pf_raw_index<0?__pf_raw_index+__pf_array_size:__pf_raw_index; if(__pf_array_index<0||__pf_array_index>=__pf_array_size) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+std::to_string(__pf_raw_index)+" is out of bounds. Array size is "+std::to_string(__pf_array_size)); if constexpr(std::is_lvalue_reference_v<decltype(__pf_array)>) return (__pf_array[(size_t)__pf_array_index]); else { using __pf_array_value_type=typename std::decay_t<decltype(__pf_array)>::value_type; return __pf_array_value_type(__pf_array[(size_t)__pf_array_index]); } }((k)); }((z_top));
-                double b = [&](auto&& __pf_array)->decltype(auto){ return [&](auto&& __pf_raw_index_value)->decltype(auto){ using __pf_raw_index_type=std::decay_t<decltype(__pf_raw_index_value)>; if constexpr(!std::is_same_v<__pf_raw_index_type,bool>) { if(is_na(__pf_raw_index_value)) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index na is out of bounds. Array size is ")+ std::to_string((int64_t)__pf_array.size())); } if constexpr(std::is_floating_point_v<__pf_raw_index_type>) { if(!std::isfinite(__pf_raw_index_value)) { std::string __pf_raw_index_text=__pf_raw_index_value>0?"inf":"-inf"; _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+__pf_raw_index_text+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } long double __pf_raw_index_wide=(long double)__pf_raw_index_value; if(__pf_raw_index_wide<(long double)std::numeric_limits<int64_t>::min()||__pf_raw_index_wide>(long double)std::numeric_limits<int64_t>::max()) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+ std::to_string((double)__pf_raw_index_value)+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } int64_t __pf_raw_index=(int64_t)__pf_raw_index_value; int64_t __pf_array_size=(int64_t)__pf_array.size(); int64_t __pf_array_index=__pf_raw_index<0?__pf_raw_index+__pf_array_size:__pf_raw_index; if(__pf_array_index<0||__pf_array_index>=__pf_array_size) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+std::to_string(__pf_raw_index)+" is out of bounds. Array size is "+std::to_string(__pf_array_size)); if constexpr(std::is_lvalue_reference_v<decltype(__pf_array)>) return (__pf_array[(size_t)__pf_array_index]); else { using __pf_array_value_type=typename std::decay_t<decltype(__pf_array)>::value_type; return __pf_array_value_type(__pf_array[(size_t)__pf_array_index]); } }((k)); }((z_bot));
-                bool s = [&](auto&& __pf_array)->decltype(auto){ return [&](auto&& __pf_raw_index_value)->decltype(auto){ using __pf_raw_index_type=std::decay_t<decltype(__pf_raw_index_value)>; if constexpr(!std::is_same_v<__pf_raw_index_type,bool>) { if(is_na(__pf_raw_index_value)) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index na is out of bounds. Array size is ")+ std::to_string((int64_t)__pf_array.size())); } if constexpr(std::is_floating_point_v<__pf_raw_index_type>) { if(!std::isfinite(__pf_raw_index_value)) { std::string __pf_raw_index_text=__pf_raw_index_value>0?"inf":"-inf"; _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+__pf_raw_index_text+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } long double __pf_raw_index_wide=(long double)__pf_raw_index_value; if(__pf_raw_index_wide<(long double)std::numeric_limits<int64_t>::min()||__pf_raw_index_wide>(long double)std::numeric_limits<int64_t>::max()) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+ std::to_string((double)__pf_raw_index_value)+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } int64_t __pf_raw_index=(int64_t)__pf_raw_index_value; int64_t __pf_array_size=(int64_t)__pf_array.size(); int64_t __pf_array_index=__pf_raw_index<0?__pf_raw_index+__pf_array_size:__pf_raw_index; if(__pf_array_index<0||__pf_array_index>=__pf_array_size) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+std::to_string(__pf_raw_index)+" is out of bounds. Array size is "+std::to_string(__pf_array_size)); if constexpr(std::is_lvalue_reference_v<decltype(__pf_array)>) return (__pf_array[(size_t)__pf_array_index]); else { using __pf_array_value_type=typename std::decay_t<decltype(__pf_array)>::value_type; return __pf_array_value_type(__pf_array[(size_t)__pf_array_index]); } }((k)); }((z_isb));
+#if defined(__GNUC__) || defined(__clang__)
+                if (::__builtin_expect(--_pf_loop_count_1 == 0, 0))
+#else
+                if (--_pf_loop_count_1 == 0)
+#endif
+                    _pf_loop_count_1 = _pf_loop_watchdog_1.poll();
+                double t = [&](auto&& __pf_array)->decltype(auto){ return [&](auto&& __pf_raw_index_value)->decltype(auto){ using __pf_array_value_type=typename std::decay_t<decltype(__pf_array)>::value_type; using _pf_array_index_type=std::decay_t<decltype(__pf_raw_index_value)>; if constexpr(std::is_floating_point_v<__pf_array_value_type> && std::is_integral_v<_pf_array_index_type> && !std::is_same_v<_pf_array_index_type,bool>) { if(is_na(__pf_raw_index_value)) return na<__pf_array_value_type>(); } using __pf_raw_index_type=std::decay_t<decltype(__pf_raw_index_value)>; if constexpr(!std::is_same_v<__pf_raw_index_type,bool>) { if(is_na(__pf_raw_index_value)) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index na is out of bounds. Array size is ")+ std::to_string((int64_t)__pf_array.size())); } if constexpr(std::is_floating_point_v<__pf_raw_index_type>) { if(!std::isfinite(__pf_raw_index_value)) { std::string __pf_raw_index_text=__pf_raw_index_value>0?"inf":"-inf"; _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+__pf_raw_index_text+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } long double __pf_raw_index_wide=(long double)__pf_raw_index_value; if(__pf_raw_index_wide<(long double)std::numeric_limits<int64_t>::min()||__pf_raw_index_wide>(long double)std::numeric_limits<int64_t>::max()) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+ std::to_string((double)__pf_raw_index_value)+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } int64_t __pf_raw_index=(int64_t)__pf_raw_index_value; int64_t __pf_array_size=(int64_t)__pf_array.size(); int64_t __pf_array_index=__pf_raw_index<0?__pf_raw_index+__pf_array_size:__pf_raw_index; if(__pf_array_index<0||__pf_array_index>=__pf_array_size) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+std::to_string(__pf_raw_index)+" is out of bounds. Array size is "+std::to_string(__pf_array_size)); if constexpr(std::is_floating_point_v<__pf_array_value_type>) return __pf_array_value_type(__pf_array[(size_t)__pf_array_index]); else if constexpr(std::is_lvalue_reference_v<decltype(__pf_array)>) return (__pf_array[(size_t)__pf_array_index]); else return __pf_array_value_type(__pf_array[(size_t)__pf_array_index]); }((k)); }((z_top));
+                double b = [&](auto&& __pf_array)->decltype(auto){ return [&](auto&& __pf_raw_index_value)->decltype(auto){ using __pf_array_value_type=typename std::decay_t<decltype(__pf_array)>::value_type; using _pf_array_index_type=std::decay_t<decltype(__pf_raw_index_value)>; if constexpr(std::is_floating_point_v<__pf_array_value_type> && std::is_integral_v<_pf_array_index_type> && !std::is_same_v<_pf_array_index_type,bool>) { if(is_na(__pf_raw_index_value)) return na<__pf_array_value_type>(); } using __pf_raw_index_type=std::decay_t<decltype(__pf_raw_index_value)>; if constexpr(!std::is_same_v<__pf_raw_index_type,bool>) { if(is_na(__pf_raw_index_value)) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index na is out of bounds. Array size is ")+ std::to_string((int64_t)__pf_array.size())); } if constexpr(std::is_floating_point_v<__pf_raw_index_type>) { if(!std::isfinite(__pf_raw_index_value)) { std::string __pf_raw_index_text=__pf_raw_index_value>0?"inf":"-inf"; _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+__pf_raw_index_text+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } long double __pf_raw_index_wide=(long double)__pf_raw_index_value; if(__pf_raw_index_wide<(long double)std::numeric_limits<int64_t>::min()||__pf_raw_index_wide>(long double)std::numeric_limits<int64_t>::max()) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+ std::to_string((double)__pf_raw_index_value)+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } int64_t __pf_raw_index=(int64_t)__pf_raw_index_value; int64_t __pf_array_size=(int64_t)__pf_array.size(); int64_t __pf_array_index=__pf_raw_index<0?__pf_raw_index+__pf_array_size:__pf_raw_index; if(__pf_array_index<0||__pf_array_index>=__pf_array_size) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+std::to_string(__pf_raw_index)+" is out of bounds. Array size is "+std::to_string(__pf_array_size)); if constexpr(std::is_floating_point_v<__pf_array_value_type>) return __pf_array_value_type(__pf_array[(size_t)__pf_array_index]); else if constexpr(std::is_lvalue_reference_v<decltype(__pf_array)>) return (__pf_array[(size_t)__pf_array_index]); else return __pf_array_value_type(__pf_array[(size_t)__pf_array_index]); }((k)); }((z_bot));
+                bool s = [&](auto&& __pf_array)->decltype(auto){ return [&](auto&& __pf_raw_index_value)->decltype(auto){ using __pf_array_value_type=typename std::decay_t<decltype(__pf_array)>::value_type; using _pf_array_index_type=std::decay_t<decltype(__pf_raw_index_value)>; if constexpr(std::is_floating_point_v<__pf_array_value_type> && std::is_integral_v<_pf_array_index_type> && !std::is_same_v<_pf_array_index_type,bool>) { if(is_na(__pf_raw_index_value)) return na<__pf_array_value_type>(); } using __pf_raw_index_type=std::decay_t<decltype(__pf_raw_index_value)>; if constexpr(!std::is_same_v<__pf_raw_index_type,bool>) { if(is_na(__pf_raw_index_value)) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index na is out of bounds. Array size is ")+ std::to_string((int64_t)__pf_array.size())); } if constexpr(std::is_floating_point_v<__pf_raw_index_type>) { if(!std::isfinite(__pf_raw_index_value)) { std::string __pf_raw_index_text=__pf_raw_index_value>0?"inf":"-inf"; _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+__pf_raw_index_text+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } long double __pf_raw_index_wide=(long double)__pf_raw_index_value; if(__pf_raw_index_wide<(long double)std::numeric_limits<int64_t>::min()||__pf_raw_index_wide>(long double)std::numeric_limits<int64_t>::max()) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+ std::to_string((double)__pf_raw_index_value)+" is out of bounds. Array size is "+std::to_string((int64_t)__pf_array.size())); } int64_t __pf_raw_index=(int64_t)__pf_raw_index_value; int64_t __pf_array_size=(int64_t)__pf_array.size(); int64_t __pf_array_index=__pf_raw_index<0?__pf_raw_index+__pf_array_size:__pf_raw_index; if(__pf_array_index<0||__pf_array_index>=__pf_array_size) _PF_ARRAY_STOP("index_out_of_bounds", "get", std::string("Index ")+std::to_string(__pf_raw_index)+" is out of bounds. Array size is "+std::to_string(__pf_array_size)); if constexpr(std::is_floating_point_v<__pf_array_value_type>) return __pf_array_value_type(__pf_array[(size_t)__pf_array_index]); else if constexpr(std::is_lvalue_reference_v<decltype(__pf_array)>) return (__pf_array[(size_t)__pf_array_index]); else return __pf_array_value_type(__pf_array[(size_t)__pf_array_index]); }((k)); }((z_isb));
                 if ((([&]{ auto _pna_l = (current_bar_.low); auto _pna_r = (t); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l < _pfc_r) || _pfc_eq); }()) && ([&]{ auto _pna_l = (current_bar_.high); auto _pna_r = (b); double _pfc_l = static_cast<double>(_pna_l); double _pfc_r = static_cast<double>(_pna_r); bool _pfc_eq = (_pfc_l == _pfc_r) || (std::isfinite(_pfc_l) && std::isfinite(_pfc_r) && std::fabs(_pfc_l - _pfc_r) <= 1e-10); return !is_na(_pna_l) && !is_na(_pna_r) && ((_pfc_l > _pfc_r) || _pfc_eq); }()))) {
                     if (s) {
                         in_bull_fvg = true;
@@ -916,6 +979,7 @@ public:
                     }
                 }
             }
+            _pf_loop_watchdog_1.finish(_pf_loop_count_1);
         }
         rsi_v = (history_advances_new_bar() ? _ta_rsi_4.compute(current_bar_.close) : _ta_rsi_4.recompute(current_bar_.close));
         if (history_advances_new_bar()) rsi_smooth.push((history_advances_new_bar() ? _ta_ema_5.compute(rsi_v) : _ta_ema_5.recompute(rsi_v)));
@@ -978,11 +1042,11 @@ public:
         _precalc__ta_change_9.resize(n);
         _precalc__ta_change_10.resize(n);
 
-        _ta_atr_1 = ta::ATR(14);
+        _ta_atr_1 = pineforge::source::PineFixedAtr(14);
         _ta_pivothigh_2 = ta::PivotHigh(get_input_int("Pivot strength", 5), get_input_int("Pivot strength", 5));
         _ta_pivotlow_3 = ta::PivotLow(get_input_int("Pivot strength", 5), get_input_int("Pivot strength", 5));
-        _ta_rsi_4 = ta::RSI(get_input_int("RSI length", 14));
-        _ta_sma_6 = ta::SMA(get_input_int("Volume MA length", 20));
+        _ta_rsi_4 = pineforge::source::PineFixedRsi(get_input_int("RSI length", 14));
+        _ta_sma_6 = pineforge::source::PineFixedSma(get_input_int("Volume MA length", 20));
         _ta_stdev_7 = ta::StdDev(20);
         _ta_change_9 = ta::Change();
         _ta_change_10 = ta::Change();
@@ -992,39 +1056,57 @@ public:
         _s_low.clear();
         _s_open.clear();
 
-        for (int i = 0; i < n; ++i) {
-            _s_close.push(bars[i].close);
-            _s_high.push(bars[i].high);
-            _s_low.push(bars[i].low);
-            _s_open.push(bars[i].open);
-            if (_src_series_active_) {
-                const double _pc_o = bars[i].open;
-                const double _pc_h = bars[i].high;
-                const double _pc_l = bars[i].low;
-                const double _pc_c = bars[i].close;
-                const double _pc_v = bars[i].volume;
-                _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
-                _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
-                _src_hl2_.push((_pc_h + _pc_l) / 2.0);
-                _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
-                _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
-                _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+        try {
+            for (int i = 0; i < n; ++i) {
+                _s_close.push(bars[i].close);
+                _s_high.push(bars[i].high);
+                _s_low.push(bars[i].low);
+                _s_open.push(bars[i].open);
+                if (_src_series_active_) {
+                    const double _pc_o = bars[i].open;
+                    const double _pc_h = bars[i].high;
+                    const double _pc_l = bars[i].low;
+                    const double _pc_c = bars[i].close;
+                    const double _pc_v = bars[i].volume;
+                    _src_open_.push(_pc_o);   _src_high_.push(_pc_h);   _src_low_.push(_pc_l);
+                    _src_close_.push(_pc_c);  _src_volume_.push(_pc_v);
+                    _src_hl2_.push((_pc_h + _pc_l) / 2.0);
+                    _src_hlc3_.push((_pc_h + _pc_l + _pc_c) / 3.0);
+                    _src_ohlc4_.push((_pc_o + _pc_h + _pc_l + _pc_c) / 4.0);
+                    _src_hlcc4_.push((_pc_h + _pc_l + _pc_c + _pc_c) / 4.0);
+                }
+                _precalc__ta_atr_1[i] = _ta_atr_1.compute(bars[i].high, bars[i].low, bars[i].close, (i > 0 ? bars[i - 1].close : na<double>()));
+                _precalc__ta_pivothigh_2[i] = _ta_pivothigh_2.compute(bars[i].high);
+                _precalc__ta_pivotlow_3[i] = _ta_pivotlow_3.compute(bars[i].low);
+                _precalc__ta_rsi_4[i] = _ta_rsi_4.compute(bars[i].close);
+                _precalc__ta_sma_6[i] = _ta_sma_6.compute(bars[i].volume);
+                _precalc__ta_stdev_7[i] = _ta_stdev_7.compute(bars[i].volume);
+                _precalc__ta_change_9[i] = _ta_change_9.compute(bars[i].high);
+                _precalc__ta_change_10[i] = _ta_change_10.compute(bars[i].low);
             }
-            _precalc__ta_atr_1[i] = _ta_atr_1.compute(bars[i].high, bars[i].low, bars[i].close, (i > 0 ? bars[i - 1].close : na<double>()));
-            _precalc__ta_pivothigh_2[i] = _ta_pivothigh_2.compute(bars[i].high);
-            _precalc__ta_pivotlow_3[i] = _ta_pivotlow_3.compute(bars[i].low);
-            _precalc__ta_rsi_4[i] = _ta_rsi_4.compute(bars[i].close);
-            _precalc__ta_sma_6[i] = _ta_sma_6.compute(bars[i].volume);
-            _precalc__ta_stdev_7[i] = _ta_stdev_7.compute(bars[i].volume);
-            _precalc__ta_change_9[i] = _ta_change_9.compute(bars[i].high);
-            _precalc__ta_change_10[i] = _ta_change_10.compute(bars[i].low);
+            _use_precalc = true;
+        } catch (const std::exception& _pf_precalc_error) {
+            const auto* _pf_precalc_failure =
+                dynamic_cast<const pineforge::RunFailureInfo*>(&_pf_precalc_error);
+            if (!_pf_precalc_failure ||
+                _pf_precalc_failure->run_failure_code() !=
+                    pineforge::RunFailureCode::pine_invalid_argument) throw;
+            // The real bar path checks the length at the original call.
+            _precalc__ta_atr_1.clear();
+            _precalc__ta_pivothigh_2.clear();
+            _precalc__ta_pivotlow_3.clear();
+            _precalc__ta_rsi_4.clear();
+            _precalc__ta_sma_6.clear();
+            _precalc__ta_stdev_7.clear();
+            _precalc__ta_change_9.clear();
+            _precalc__ta_change_10.clear();
         }
 
-        _ta_atr_1 = ta::ATR(14);
+        _ta_atr_1 = pineforge::source::PineFixedAtr(14);
         _ta_pivothigh_2 = ta::PivotHigh(get_input_int("Pivot strength", 5), get_input_int("Pivot strength", 5));
         _ta_pivotlow_3 = ta::PivotLow(get_input_int("Pivot strength", 5), get_input_int("Pivot strength", 5));
-        _ta_rsi_4 = ta::RSI(get_input_int("RSI length", 14));
-        _ta_sma_6 = ta::SMA(get_input_int("Volume MA length", 20));
+        _ta_rsi_4 = pineforge::source::PineFixedRsi(get_input_int("RSI length", 14));
+        _ta_sma_6 = pineforge::source::PineFixedSma(get_input_int("Volume MA length", 20));
         _ta_stdev_7 = ta::StdDev(20);
         _ta_change_9 = ta::Change();
         _ta_change_10 = ta::Change();
@@ -1033,7 +1115,6 @@ public:
         _s_low.clear();
         _s_open.clear();
 
-        _use_precalc = true;
     }
 
 
@@ -1185,6 +1266,14 @@ extern "C" {
         return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
             ::pineforge::checked_settings::require(s != nullptr, "null strategy");
             ::pineforge::checked_settings::receipt("{\"calls\":[{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":0,\"target\":\"short\"},{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"long\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":1,\"stop\":\"absent\"},{\"call\":\"close\",\"comment\":\"literal\",\"context\":\"straight\",\"id\":\"literal\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":2,\"target\":\"long\"},{\"call\":\"entry\",\"comment\":\"literal\",\"context\":\"straight\",\"direction\":\"short\",\"id\":\"literal\",\"limit\":\"absent\",\"oca_name\":\"absent\",\"oca_type\":\"absent\",\"qty\":\"absent\",\"qty_type\":\"absent\",\"site\":3,\"stop\":\"absent\"},{\"call\":\"close_all\",\"comment\":\"literal\",\"context\":\"straight\",\"immediately\":\"absent\",\"qty\":\"absent\",\"qty_percent\":\"absent\",\"site\":4}],\"entry_ids\":{\"long\":1,\"multi_site\":0,\"shared\":0,\"short\":1},\"host_reads\":[\"StreamPhase\",\"_src_close_\",\"_src_high_\",\"_src_hl2_\",\"_src_hlc3_\",\"_src_hlcc4_\",\"_src_low_\",\"_src_ohlc4_\",\"_src_open_\",\"_src_series_active_\",\"_src_volume_\",\"bar_index_\",\"commit_script_state\",\"config_\",\"configure_pine_strategy\",\"current_bar_\",\"fill_report\",\"get_input_double\",\"get_input_int\",\"get_input_string\",\"history_advances_new_bar\",\"inputs_\",\"last_error\",\"last_error_\",\"on_source_bar\",\"override_\",\"prepare_script_run\",\"prev_chart_close\",\"restore_script_state\",\"run\",\"script_bars_processed\",\"script_tf_\",\"set_input\",\"set_magnifier_volume_weighted\",\"set_strategy_override\",\"set_trade_history_streamable\",\"signed_position_size\",\"snapshot_script_state\",\"strategy_close\",\"strategy_entry\",\"stream_phase_\",\"syminfo_\"],\"process_orders_on_close\":false,\"settings\":{\"close_entries_rule\":\"FIFO\",\"commission_type\":\"percent\",\"commission_value\":0.0,\"default_qty_type\":\"fixed\",\"default_qty_value\":1.0,\"initial_capital\":1000000.0,\"margin_long\":100.0,\"margin_short\":100.0,\"pyramiding\":1,\"slippage\":0},\"unmodeled\":[],\"version\":1}", json, capacity, required);
+        });
+    }
+    uint32_t strategy_id_sites_api_version(void) { return 1u; }
+    int strategy_id_sites_receipt(void* s, char* json, size_t capacity, size_t* required, char* error, size_t error_capacity) {
+        if (required) *required = 0;
+        return ::pineforge::checked_settings::boundary(error, error_capacity, [&] {
+            ::pineforge::checked_settings::require(s != nullptr, "null strategy");
+            ::pineforge::checked_settings::receipt("{\"strategy\":{\"ids\":{\"freshPerBar\":0}},\"version\":1}", json, capacity, required);
         });
     }
 #endif
