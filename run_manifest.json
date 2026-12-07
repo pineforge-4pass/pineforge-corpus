@@ -191,7 +191,7 @@
     "validation/order-same-id-stop-window-four-bars-01": "7b6a53b9dc77dfc2784f4a75b431e47dbecc37ef4221f8e858144f7642f87f97",
     "validation/order-stale-stop-after-close-no-cancel-01": "2e6a84c5f247b421af0d0081d646c0f408f3962361f411db2b51d93329a4a307",
     "validation/order-stop-cancel-no-regime-close-01": "d0cc0e96da43d47a6d423679ed113e62b145ae6b1563223bec005d414871af46",
-    "validation/order-stop-entry-cancel-opposite-01": "b0fdb59e2506efd94f46d59315c837003856d5740d4ce4050f548d689f893ae0",
+    "validation/order-stop-entry-cancel-opposite-01": "9f071e92a39fd9ba0797cd54f08016872dcaf62fcf86325206d3fd190335359f",
     "validation/order-stop-entry-reversal-grouping-01": "b595bc8ca2cf3b5f9cb4ce0f4bb07662e554fb91207c012612939a5e4a6dd167",
     "validation/order-stop-entry-touch-boundary-01": "0ce45c651e59f4195ae257ebca3e2cb9bfad249b07a515d4dc556a85c7e8bc4a",
     "validation/order-switchback-all-in-reversal-01": "b131dad736db9d3eaa1b7956be7a1678edbf920e257fb927537778b766b6e50d",
