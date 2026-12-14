@@ -4,5 +4,8 @@
   "ohlcv_csv": "../../data/derived/ohlcv_ETH-USDT-USDT_15m.csv",
   "input_tf": "15",
   "script_tf": "15",
+  "runtime_overrides": {
+    "tickerid": "BINANCE:ETHUSDT.P"
+  },
   "ohlcv_start_ms": 1743379200000
 }

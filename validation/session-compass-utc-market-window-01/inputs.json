@@ -3,7 +3,9 @@
   "tv_trades_csv_tz": "asia_taipei",
   "chart_timezone": "Asia/Taipei",
   "ohlcv_start_ms": 1743379200000,
+  "script_tf": "15",
   "runtime_overrides": {
+    "tickerid": "BINANCE:ETHUSDT.P",
     "syminfo_metadata": {
       "qty_step": 0.0001,
       "mincontract": 0.0001
