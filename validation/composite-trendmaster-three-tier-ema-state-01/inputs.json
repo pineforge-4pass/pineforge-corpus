@@ -1,6 +1,7 @@
 {
   "_comment": "EMA warmup depth must match the TradingView chart history used for this export. The TV export's series origin is 2025-03-31 00:00 UTC: ta.ema(close,200) goes live at bar index 199 = 2025-04-02 01:45 UTC, which is exactly TV's first signal bar (fill at the next bar open, 02:00 UTC @1891.71). Same config shape as the sibling composite-trendmaster-integration-01.",
   "ohlcv_start_ms": 1743379200000,
+  "script_tf": "15",
   "runtime_overrides": {
     "syminfo_metadata": {
       "chart_ema_na_warmup": 1

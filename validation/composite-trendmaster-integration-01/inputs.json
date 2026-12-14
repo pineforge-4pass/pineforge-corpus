@@ -1,5 +1,6 @@
 {
   "ohlcv_start_ms": 1743379200000,
+  "script_tf": "15",
   "runtime_overrides": {
     "syminfo_metadata": {
       "chart_ema_na_warmup": 1

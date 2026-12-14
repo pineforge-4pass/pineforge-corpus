@@ -1,5 +1,6 @@
 {
   "_comment": "BINANCE:ETHUSDT.P quantity step 0.0001: the TradingView trade list's Size (qty) has at most 4 decimals.",
+  "script_tf": "15",
   "runtime_overrides": {
     "syminfo_metadata": {
       "qty_step": 0.0001,

@@ -1,3 +1,4 @@
 {
-  "ohlcv_start_ms": 1743379200000
+  "ohlcv_start_ms": 1743379200000,
+  "script_tf": "15"
 }
