@@ -1,3 +1,7 @@
 {
-  "_comment": "ETH-USDT-USDT 15m warmup6m (corpus default feed: data/ohlcv_ETH-USDT-USDT_15m_warmup6m.csv)."
+  "_comment": "ETH-USDT-USDT 15m warmup6m (corpus default feed: data/ohlcv_ETH-USDT-USDT_15m_warmup6m.csv).",
+  "script_tf": "15",
+  "runtime_overrides": {
+    "tickerid": "BINANCE:ETHUSDT.P"
+  }
 }
