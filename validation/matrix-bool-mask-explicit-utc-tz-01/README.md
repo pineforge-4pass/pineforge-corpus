@@ -11,5 +11,5 @@ This probe pins both sides to `"UTC"` explicitly via `hour(time, "UTC")` / `dayo
 | `excellent` | typed-matrix-01 bug is engine `syminfo_.timezone="UTC"` ≠ TV's BINANCE:ETHUSDT.P syminfo.timezone. Engine fix: validator passes BINANCE's syminfo.timezone to engine via `syminfo_` (in addition to `chart_timezone_`). |
 | `strong/moderate` | TZ NOT the cause. Bug in matrix bool dispatch (set/get/transpose) OR hotCount accumulator OR sample retrieval. Add probe 11 with mask-only access (skip transpose) to localize further. |
 
-## Setup + export
-See `../README.md`. Apply `strategy.pine`, export `tv_trades.csv`.
+## Reference trades
+The reference trades for `strategy.pine` are in `tv_trades.csv`.

@@ -9,8 +9,8 @@ P1 (X8, Pine#7, C++#12): session-time + DST behavior, `pine_tz::ScopedTimezone` 
 - Entry counts pre-DST vs post-DST should match wall-clock session boundaries (the 02:00 -> 03:00 spring-forward Sunday is non-trading; first post-DST entry should be Monday 09:30 ET).
 - >=10 closed trades over a corpus window spanning the second Sunday of March.
 
-## TV capture notes
+## Reference run settings
 - 15m chart, ETH-USDT-USDT.
 - The corpus window MUST include a US spring-forward weekend (second Sunday of March).
-- Manual TradingView export → `tv_trades.csv`.
+- The reference trades are in `tv_trades.csv`.
 - Any drift in entry timestamps by exactly 1 hour around the DST boundary indicates tz-db or `ScopedTimezone` divergence.

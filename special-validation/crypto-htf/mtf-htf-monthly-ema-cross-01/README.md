@@ -44,22 +44,17 @@ because the validation guard fires first. Once
 `requested_seconds`) as valid HTF, this probe runs as-is and becomes a
 ready TradingView parity test. No engine source was modified by this probe.
 
-## TradingView export recipe
+## Case settings and next steps
 
-1. Symbol: **ETH-USDT-USDT** (the same instrument as
-   `corpus/data/ohlcv_ETH-USDT-USDT_15m.csv`). Use the BINANCE perpetual feed
-   that the corpus 15m CSV was exported from.
-2. Chart timeframe: **15m**.
-3. Chart timezone: **UTC** (matches the engine's UTC bar timestamps and the
-   monthly calendar-boundary detection, which is computed in UTC via
-   `gmtime_r`).
-4. Strategy settings: leave the `strategy(...)` defaults baked into
-   `strategy.pine` (initial_capital=1,000,000 USD, 0 commission, 0 slippage,
-   default_qty=1, pyramiding=1, process_orders_on_close=false). No overrides.
-5. Apply `strategy.pine` to the chart.
-6. Open **Strategy Tester -> List of Trades -> Export** and save the CSV as
-   `tv_trades.csv` in this directory.
-7. Once the engine accepts monthly `request.security`, regenerate
+The case runs on the 15m chart of the same instrument as the corpus 15m bar
+file, with the chart timezone **UTC** (it matches the engine's UTC bar
+timestamps and the monthly calendar-boundary detection, which is computed in
+UTC via `gmtime_r`). Strategy settings are the `strategy(...)` defaults baked
+into `strategy.pine` (initial_capital=1,000,000, 0 commission, 0 slippage,
+default_qty=1, pyramiding=1, process_orders_on_close=false), with no overrides.
+The reference trades are in `tv_trades.csv` in this directory.
+
+1. Once the engine accepts monthly `request.security`, regenerate
    `engine_trades.csv`:
 
    ```bash
@@ -72,4 +67,4 @@ ready TradingView parity test. No engine source was modified by this probe.
        --so-name strategy.dylib
    ```
 
-8. Move this directory into `corpus/validation/` for the parity sweep.
+2. Move this directory into `corpus/validation/` for the parity sweep.

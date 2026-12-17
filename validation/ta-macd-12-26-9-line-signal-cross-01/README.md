@@ -5,10 +5,10 @@ Isolate `ta.macd(close, 12, 26, 9)` as `EMA(12) - EMA(26)` with `EMA(macd, 9)` s
 
 Targets the MACD path used by the regex / string-filter probe in this tree.
 
-## Setup + export
+## Setup
 Standard corpus workflow (score with the engine repo's `scripts/verify_corpus.py`). Quick reference:
 - Symbol/TF: ETH-USDT-USDT 15m, full warmup6m window
-- Apply `strategy.pine` → Strategy Tester → List of Trades → CSV → `tv_trades.csv` next to this README
+- Reference trades: `tv_trades.csv` next to this README
 
 ## Diagnostic interpretation
 | Result | Conclusion |

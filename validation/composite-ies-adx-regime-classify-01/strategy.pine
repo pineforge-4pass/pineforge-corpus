@@ -24,8 +24,8 @@
 // adaptive stop multiplier, and the +2 trending bonus to bull_total) is the
 // numerical edge to chase.
 //
-// TV setup: 15m chart, ETH-USDT-USDT, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. Export "List of trades" → trades.csv.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF IES probe 01 - adx regime", shorttitle="IES_p01_REG", overlay=true,
      initial_capital=1000000,

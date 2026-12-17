@@ -6,8 +6,8 @@
 //
 // Purpose: isolate repeated strategy.entry calls with the same id where a stop
 // order is only moved farther in the same direction before it fills.
-// TV setup: 15m chart, same symbol/window as data/ohlcv_ETH-USDT-USDT_15m.csv.
-// Export TradingView "List of trades" to trades.csv in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF probe 61 - same id stop raise", shorttitle="PF_P61_STOPRAISE", overlay=true,
      initial_capital=1000000,

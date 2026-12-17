@@ -5,7 +5,7 @@
 // PF TA-isolate probe — Williams %R (14) crossing the -80 / -20 bands.
 // Isolates ta.wpr(length): %R = (highest(high,len) - close) / (highest - lowest) * -100,
 // a -100..0 oscillator with close/high/lowest implicit sources. Drives entries off the
-// classic oversold/overbought band crosses so a TV export can adjudicate the engine's
+// classic oversold/overbought band crosses so the reference trade list can adjudicate the engine's
 // %R range, sign, and rolling highest/lowest window alignment.
 //@version=6
 strategy("PF TA isolate - WPR(14) bands", shorttitle="TAI_WPR",

@@ -37,6 +37,6 @@ for probe in "$HERE"/*/*/; do
         printf '%-44s ' "$name"
         python3 "$ENGINE/scripts/verify_corpus.py" "$probe" 2>/dev/null | grep -oE '\-> [a-z_]+' | tail -1 || echo "(no verdict)"
     else
-        printf '%-44s (no tv_trades.csv — add your TV export per README)\n' "$name"
+        printf '%-44s (no tv_trades.csv: skipped, no verdict)\n' "$name"
     fi
 done

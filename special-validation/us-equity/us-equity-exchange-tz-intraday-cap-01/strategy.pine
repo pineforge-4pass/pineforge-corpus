@@ -4,7 +4,7 @@
 //
 // PF probe (SCAFFOLD) — US-equity intraday-cap day rollover on a REAL session
 // (#19 / #26). BLOCKED: needs a real RTH US-equity intraday OHLCV feed in
-// corpus/data/ AND a matching TradingView export. See README.
+// corpus/data/ and matching reference trades. See README.
 //
 // Purpose: validate that max_intraday_filled_orders resets on the EXCHANGE
 // trading day for a real-session instrument. The engine keys the gate off

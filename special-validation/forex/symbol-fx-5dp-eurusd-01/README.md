@@ -23,7 +23,7 @@ math.
 ## Required feed (NOT the corpus ETH feed)
 This probe needs a EURUSD 15m OHLCV CSV. It is **not** runnable against the
 shipped `data/ohlcv_ETH-USDT-USDT_*.csv` feed, so it ships un-run
-(`compiled=false`, `ran=false`). The maintainer who exports `tv_trades.csv` must
+(`compiled=false`, `ran=false`). The maintainer who holds `tv_trades.csv` must
 supply the matching OHLCV CSV and set the tick size.
 
 - `inputs.json` -> `ohlcv_csv`: `ohlcv_OANDA_EURUSD_15m.csv` (drop the EURUSD 15m
@@ -33,28 +33,22 @@ supply the matching OHLCV CSV and set the tick size.
   to `0.01`, which is wrong for EURUSD and will mis-scale the slippage. Ensure
   the harness wires `syminfo.mintick = 0.00001` before claiming parity.
 
-## TradingView export recipe
-1. Open a TradingView chart.
-2. Symbol: **OANDA:EURUSD**. Timeframe: **15m**.
-3. Chart timezone: set to **UTC** (bottom-right clock -> Etc/UTC). The export's
-   trade timestamps will then be UTC, matching `tv_trades_csv_tz: "utc"` and
-   `engine_chart_timezone: "Etc/UTC"` in `inputs.json`.
-4. Strategy settings: leave `strategy()` as declared in `strategy.pine`
-   (`initial_capital=1000000`, `commission_value=0`, **`slippage=2`**,
-   `default_qty_value=1`, `pyramiding=1`, `process_orders_on_close=false`).
-   Do not change Properties in the Strategy Tester — the `strategy(...)` header
-   already encodes them.
-5. Apply `strategy.pine` to the chart (Pine Editor -> Add to chart).
-6. Open **Strategy Tester -> List of Trades**.
-7. Click **Export** and save the CSV as `tv_trades.csv` in this directory.
-8. Capture the same EURUSD 15m OHLCV window TradingView charted and save it as
-   `ohlcv_OANDA_EURUSD_15m.csv` in this directory (or repoint
-   `inputs.json -> ohlcv_csv`).
-9. Move this directory into `corpus/validation/` to enroll it in the parity sweep.
+## Case settings and next steps
+The case runs on the 15m chart of the instrument named in the Purpose section,
+with chart timezone **UTC**, so the reference trade timestamps are UTC,
+matching `tv_trades_csv_tz: "utc"` and `engine_chart_timezone: "Etc/UTC"` in
+`inputs.json`. Strategy settings are as declared in `strategy.pine` (initial
+capital 1,000,000, `commission_value=0`, **`slippage=2`**,
+`default_qty_value=1`, `pyramiding=1`, `process_orders_on_close=false`); the
+`strategy(...)` header already encodes them. The reference trades are in
+`tv_trades.csv` in this directory, and the OHLCV feed file covers the same
+window as those trades.
+
+1. Move this directory into `corpus/validation/` to enroll it in the parity sweep.
 
 ## Diagnostic interpretation
 | Result | Conclusion |
 |---|---|
 | `excellent` (0 trade-count drift, tight pnl) | Engine handles 5-dp pricing and sub-pip (`slippage*0.00001`) rounding bit-exact vs TV. |
 | fill prices off by ~0.00001-0.00002 | Slippage rounding / mintick scaling. Verify `syminfo.mintick = 0.00001` reached the engine (default `0.01` mis-scales `slip = slippage_ * syminfo_mintick_`). |
-| broad trade-count / pnl drift | OHLCV input mismatch: the EURUSD CSV bars differ from TV's charted bars. Re-capture the exact charted window. |
+| broad trade-count / pnl drift | OHLCV input mismatch: the bar CSV differs from the bars behind the reference trades; check that both cover the same window. |

@@ -7,12 +7,12 @@ Isolate `ta.rsi(close, 14)` (Wilder seed + smoothing) end-to-end. Drift on this 
 
 Indirectly diagnoses other RSI(14)-consuming probes in this corpus (e.g. the regex / string-filter and typed-matrix bool-regime-mask surfaces) by isolating the RSI math from the surrounding strategy logic.
 
-## Setup + export
-Standard corpus workflow: apply `strategy.pine` on the reference symbol/TF, export the Strategy Tester trade list, score with the engine repo's `scripts/verify_corpus.py`. For deeper diagnosis, publish a helper indicator exposing RSI(14) on the same chart and diff its per-bar values against the engine's `// @pf-trace` output.
+## Setup
+Standard corpus workflow: score the engine's trade list against the reference trades with the engine repo's `scripts/verify_corpus.py`. For deeper diagnosis, publish a helper indicator exposing RSI(14) on the same chart and diff its per-bar values against the engine's `// @pf-trace` output.
 
 Quick reference:
 - Symbol/TF: ETH-USDT-USDT 15m, full warmup6m window
-- Apply `strategy.pine` → Strategy Tester → List of Trades → CSV → `tv_trades.csv` next to this README
+- Reference trades: `tv_trades.csv` next to this README
 
 ## Diagnostic interpretation
 | Result | Conclusion |

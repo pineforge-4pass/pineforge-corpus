@@ -4,5 +4,6 @@
 
 **Expected behavior**: Excellent (parity baseline).
 
-**TV capture notes**:
-- 15m ETH-USDT-USDT, magnifier ON.\n- Save TV List of trades as trades.csv.
+**Reference run settings**:
+- 15m on the corpus default feed, magnifier ON.
+- The reference trades are in `tv_trades.csv`.

@@ -4,5 +4,6 @@
 
 **Expected behavior**: Excellent. Fill bar must be byte-identical to 01b (magnifier OFF). Any drift implicates is_first_tick_/is_last_tick_ flip on the last sub-bar.
 
-**TV capture notes**:
-- 15m ETH-USDT-USDT, magnifier ON.\n- Save TV trades as trades.csv. Compare bar list to 01b/trades.csv.
+**Reference run settings**:
+- 15m bars, same symbol as the corpus 15m bar feed, magnifier ON.
+- The reference trades are in `tv_trades.csv`. Compare bar list to 01b/tv_trades.csv.

@@ -5,8 +5,8 @@ Contrast against probe 03 (MACD crossover — event trigger). Uses value-compari
 
 If probe 03 excellent and probe 06 (RSI value-cmp) excellent but this drifts → bug in MACD value comparison `macd > sig` despite crossover being bit-exact (would imply boundary-equality drift at exact macd == sig).
 
-## Setup + export
-See `../README.md`. Apply strategy.pine, export `tv_trades.csv`.
+## Reference trades
+The reference trades for `strategy.pine` are in `tv_trades.csv`.
 
 ## Diagnostic interpretation
 | 07 result | Conclusion |

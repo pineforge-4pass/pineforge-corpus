@@ -8,10 +8,10 @@ Isolate `ta.hma(close, 55)`. HMA = `wma(2*wma(src, n/2) - wma(src, n), sqrt(n))`
 
 Targets the community-style market-structure-shift HMA logic (this corpus does not redistribute that script) and any other HMA(55)-consuming surface in this tree.
 
-## Setup + export
+## Setup
 Standard corpus workflow (score with the engine repo's `scripts/verify_corpus.py`). Quick reference:
 - Symbol/TF: ETH-USDT-USDT 15m, full warmup6m window
-- Apply `strategy.pine` → Strategy Tester → List of Trades → CSV → `tv_trades.csv` next to this README
+- Reference trades: `tv_trades.csv` next to this README
 
 ## Diagnostic interpretation
 | Result | Conclusion |

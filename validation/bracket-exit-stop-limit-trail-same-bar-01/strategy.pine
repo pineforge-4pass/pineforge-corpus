@@ -7,8 +7,8 @@
 // Purpose: isolate one strategy.exit carrying stop, limit, and trail_points at
 // the same time. This is the exit surface used by the scalping integration
 // probe family.
-// TV setup: 15m chart, same symbol/window as data/ohlcv_ETH-USDT-USDT_15m.csv.
-// Export TradingView "List of trades" to trades.csv in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF probe 50 - stop limit trail", shorttitle="PF_P50_EXIT3", overlay=true,
      initial_capital=1000000,

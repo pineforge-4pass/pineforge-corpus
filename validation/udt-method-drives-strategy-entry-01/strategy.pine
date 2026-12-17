@@ -15,9 +15,8 @@
 // regime; methods both decide the signal AND maintain a debounce
 // counter to prevent flip-flopping in the same direction within 5 bars.
 //
-// TV setup: 15m chart, ETH-USDT-USDT, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. Export the trade list to trades.csv
-// in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF UDT probe 14 - method drives entry", shorttitle="UDT_p14_ENT", overlay=true,
      initial_capital=1000000,

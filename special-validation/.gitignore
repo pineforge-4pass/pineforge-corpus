@@ -1,6 +1,6 @@
 # This probe uses S&P/CBOE index data (SPX) — licensed market data that must
 # NOT be redistributed in the public corpus. The OHLCV feed and the TV trade
-# export are git-ignored; regenerate them locally per README.md.
+# file are git-ignored, so they stay out of every commit.
 ohlcv_SPX_5m.csv
 tv_trades.csv
 # Raw TradingView exports (chart data + list of trades)

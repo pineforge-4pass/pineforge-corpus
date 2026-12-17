@@ -4,5 +4,6 @@
 
 **Expected behavior**: Excellent (baseline).
 
-**TV capture notes**:
-- 15m ETH-USDT-USDT, magnifier OFF.\n- Save TV trades as trades.csv. Diff partner: 01a/trades.csv.
+**Reference run settings**:
+- 15m bars, same symbol as the corpus 15m bar feed, magnifier OFF.
+- The reference trades are in `tv_trades.csv`. Diff partner: 01a/tv_trades.csv.

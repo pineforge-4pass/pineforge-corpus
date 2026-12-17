@@ -16,10 +16,9 @@
 // bar (transitions non-na -> na). Counts both pre- and post-DST entries
 // on a 15m chart so we get >=10 closed trades over the corpus window.
 //
-// TV setup: 15m chart, ETH-USDT-USDT, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. The window must include the second
-// Sunday of March for spring-forward coverage. Export trade list to
-// tv_trades.csv.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed. The window must include the second
+// Sunday of March for spring-forward coverage.
 //@version=6
 strategy("PF session-dst probe 01 - NY spring forward", shorttitle="SDST_p01_NY", overlay=true,
      initial_capital=1000000,

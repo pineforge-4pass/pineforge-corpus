@@ -15,7 +15,7 @@ A/D against its own `ta.ema(ad, 21)` signal.
   accumulator.
 - `sig = ta.ema(ad, 21)` smooths the A/D line; crossovers flip a single-unit
   long/short position (pyramiding=1, fixed qty 1).
-- Pass = engine `List of trades` matches the TV export exactly. Any drift
+- Pass = the engine's trade list matches the reference trades in `tv_trades.csv` exactly. Any drift
   implicates the A/D accumulator formula, its seeding, or the CLV zero-range guard
   rather than EMA/cross plumbing (those are already corpus-covered elsewhere).
 
@@ -25,18 +25,15 @@ A/D against its own `ta.ema(ad, 21)` signal.
   the trade list, not PnL).
 - `engine_trades.csv` written by `scripts/run_strategy.py`.
 
-## TradingView export recipe
-1. Symbol: **ETH-USDT-USDT** (the exact source of
-   `corpus/data/ohlcv_ETH-USDT-USDT_15m.csv`).
-2. Timeframe: **15m**.
-3. Chart timezone: **UTC** (match the engine chart timezone; the corpus feed is
-   UTC-stamped).
-4. Strategy `strategy()` settings: leave defaults from `strategy.pine`
-   (initial_capital=1000000, commission 0%, slippage 0, qty 1, pyramiding 1,
-   `process_orders_on_close=false`). No setting needs changing.
-5. Add `strategy.pine` to the chart → open **Strategy Tester** → **List of Trades**
-   → **Export** → save as `tv_trades.csv` in this directory.
-6. Move this directory into `corpus/validation/` to enroll it in the parity sweep.
+## Case settings and next steps
+The case runs on the 15m chart of the same instrument as the corpus 15m bar
+file, with the chart timezone **UTC** (it matches the engine chart timezone; the
+corpus feed is UTC-stamped). Strategy settings are the defaults from
+`strategy.pine` (initial capital 1,000,000, commission 0%, slippage 0, qty 1,
+pyramiding 1, `process_orders_on_close=false`); no setting needs changing. The
+reference trades are in `tv_trades.csv` in this directory.
+
+1. Move this directory into `corpus/validation/` to enroll it in the parity sweep.
 
 ## Regression value
 First TV-parity coverage of the cumulative `ta.accdist` accumulator in the corpus.

@@ -16,7 +16,7 @@ topic.
 Unlike the crypto probes, this uses **SPX** (S&P 500 index) data, which is
 licensed market data that must not be redistributed in the public corpus. So
 `ohlcv_SPX_5m.csv` and `tv_trades.csv` are **git-ignored** — you reproduce
-them yourself from TradingView (steps below). Tracked here: `strategy.pine`,
+them locally. Tracked here: `strategy.pine`,
 `generated.cpp`, `inputs.json`, `build.sh`, `make_feed.py`, this README.
 
 ## Result (when reproduced)
@@ -41,41 +41,23 @@ edge; 920 closed trades match.)
 
 ## Reproduce on SPX (step by step)
 
-### 1. Export the OHLCV bars from TradingView
-TradingView caps a chart-data export at ~20k bars, so a year of 5m needs two
-overlapping pulls.
-
-1. Open a chart, symbol **`SP:SPX`**, timeframe **5m**.
-2. Set the chart timezone (bottom-right clock) to **UTC+8** (e.g.
-   `Asia/Taipei`). This must match `engine_chart_timezone` / `tv_trades_csv_tz`
-   below.
-3. Scroll left to load as much history as TV allows (~20k bars), then
-   **menu → Export chart data…** → CSV. Save to `~/Downloads/`.
-4. Scroll left again to load an **earlier** window (overlap is fine — dups are
-   removed), export a second CSV.
-   - Each export has columns `time,open,high,low,close,Volume`, `time` in unix
-     **seconds**.
-
-### 2. Build the engine feed
+### 1. Build the engine feed
+Each raw input file has the columns `time,open,high,low,close,Volume`, with
+`time` in unix **seconds**.
 From this directory:
 ```bash
 python make_feed.py ohlcv_SPX_5m.csv \
-    ~/Downloads/"SP_SPX, 5_<a>.csv" ~/Downloads/"SP_SPX, 5_<b>.csv"
+    raw_a.csv raw_b.csv
 ```
 This merges → de-dupes by timestamp → sorts → converts seconds→ms and writes
 `ohlcv_SPX_5m.csv` in engine format (`timestamp,open,high,low,close,volume`).
 Reference feed used for the validated result: 20,365 unique bars,
 2025-05-19 → 2026-05-29 UTC.
 
-### 3. Export the trades from TradingView
-1. Pine editor → paste `strategy.pine` → **Add to chart** (same SP:SPX 5m chart,
-   same UTC+8 timezone).
-2. **Strategy Tester → List of Trades → export icon → CSV** → save as
-   `tv_trades.csv` in this directory.
-3. Make sure every trade falls inside the OHLCV window from step 2 (scroll the
-   chart so the strategy only trades over bars you exported).
+The reference trades are in `tv_trades.csv` in this directory, and every trade
+falls inside the window of that feed.
 
-### 4. Build, run, verify
+### 2. Build, run, verify
 ```bash
 # engine must be built first (build/lib/libpineforge.a):
 cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DPINEFORGE_BUILD_TESTS=ON && cmake --build build -j
@@ -88,8 +70,8 @@ python scripts/verify_corpus.py corpus/special-validation
 
 `inputs.json` already pins the tz wiring: `ohlcv_csv = ohlcv_SPX_5m.csv`,
 `engine_chart_timezone = Asia/Taipei`, `tv_trades_csv_tz = utc_plus_8`,
-syminfo session `0930-1600:23456` / timezone `America/New_York`. If you export
-on a different chart tz, update all three to match.
+syminfo session `0930-1600:23456` / timezone `America/New_York`. If the
+reference trades use a different chart tz, update all three to match.
 
 ### Regenerating generated.cpp (private codegen)
 `generated.cpp` is committed so the probe builds without the transpiler. To

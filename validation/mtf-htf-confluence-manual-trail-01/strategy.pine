@@ -23,9 +23,8 @@
 // Trade shape: long-only, pyramiding=1. Same entry signal as probe 10.
 // Exit via a static TP and a per-bar manual trail.
 //
-// TV setup: 15m chart, ETH-USDT-USDT, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. Export the trade list to trades.csv
-// in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("MTF probe 11 - HTF bracket manual trail", shorttitle="MTF_p11",
      overlay=true, initial_capital=1000000,

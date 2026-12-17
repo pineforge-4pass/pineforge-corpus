@@ -17,9 +17,9 @@ match bit-for-bit:
 
 `ta.ema(cog, 5)` is the signal line; `crossover`/`crossunder(cog, sig)` is the
 trigger only — it is not the subject under test, it merely converts COG dynamics
-into a trade stream a TV export can adjudicate.
+into a trade stream the reference trades can adjudicate.
 
-## Setup + export (TradingView)
+## Setup
 See `../README.md` for the shared conventions. Quick reference:
 - **Symbol / timeframe:** `ETH-USDT-USDT`, `15m` (BINANCE ETHUSDT.P or the matching
   corpus venue), full warmup6m window.
@@ -27,13 +27,10 @@ See `../README.md` for the shared conventions. Quick reference:
 - **strategy() settings:** none to change. Defaults baked into `strategy.pine`
   (initial_capital=1000000, commission 0, slippage 0, pyramiding=1,
   process_orders_on_close=false).
+- **Reference trades:** `tv_trades.csv` in this directory.
 
-Recipe:
-1. Open the chart at `ETH-USDT-USDT` `15m`, chart timezone = UTC.
-2. Add `strategy.pine` to the chart.
-3. Strategy Tester → **List of Trades** → **Export** → save as `tv_trades.csv`
-   in this directory.
-4. Move this directory into `corpus/validation/` to enroll it in `run_corpus.sh`.
+Next step:
+1. Move this directory into `corpus/validation/` to enroll it in `run_corpus.sh`.
 
 ## Diagnostic interpretation
 | Result | Conclusion |

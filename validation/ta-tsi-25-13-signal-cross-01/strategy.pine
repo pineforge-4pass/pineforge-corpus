@@ -5,7 +5,7 @@
 // PF TA-isolate probe — TSI(25,13) vs its EMA(13) signal cross.
 // Isolates ta.tsi (double-smoothed momentum). One of the volume/state TA
 // built-ins with ZERO TradingView-parity coverage in the corpus; the engine's
-// TSI carries a known x100-scaling suspect that only a TV export can adjudicate.
+// TSI carries a known x100-scaling suspect that only the reference trade list can adjudicate.
 //@version=6
 strategy("PF TA isolate - TSI(25,13) signal cross", shorttitle="TAI_TSI",
      overlay=false, initial_capital=1000000,

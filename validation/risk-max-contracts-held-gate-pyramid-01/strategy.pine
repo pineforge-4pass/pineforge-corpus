@@ -1,6 +1,5 @@
-// TV_RUN_NEEDED: tv_trades.csv missing — capture in TradingView:
-//   Symbol: ETHUSDT.P (Binance USDT-M Perpetual)  TF: 15m  Range: 2024-01-01..2024-06-01
-//   Save List of Trades → tv_trades.csv in this directory.
+// Reference trades: tv_trades.csv in this directory. 15m bars, same symbol as
+// the corpus 15m bar feed.
 //
 // This Pine Script® code is licensed under Apache-2.0
 // SPDX-License-Identifier: Apache-2.0
@@ -12,7 +11,6 @@
 //   Once max_contracts_held_all >= 5, no further entries are placed.
 //   Exits all at end of each daily session.
 //
-// TV setup: ETHUSDT.P 15m, 2024-01-01..2024-06-01
 //@version=6
 strategy("PF-F: max_contracts_held gate", shorttitle="PF_F_MCH", overlay=true,
      initial_capital=1000000,

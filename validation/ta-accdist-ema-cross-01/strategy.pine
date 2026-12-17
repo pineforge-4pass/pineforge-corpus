@@ -7,7 +7,7 @@
 // the close-location-value * volume money-flow). A/D is a cumulative-over-all-bars
 // accumulator like ta.obv, so it is sensitive to warmup/first-bar seeding and to
 // the exact CLV formula ((2*close-low-high)/(high-low), 0 when high==low). Only a
-// TV "List of trades" export can adjudicate the engine's accdist accumulator.
+// reference trade list can adjudicate the engine's accdist accumulator.
 //@version=6
 strategy("PF TA isolate - accdist EMA(21) cross", shorttitle="TAI_AD",
      overlay=false, initial_capital=1000000,

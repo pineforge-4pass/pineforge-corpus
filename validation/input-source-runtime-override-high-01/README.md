@@ -14,11 +14,11 @@ must resolve a runtime override string to the matching native source series
   entries differ from the close-sourced run and must match a TV run whose
   Source input is set to High.
 
-## TV capture notes
+## Reference run settings
 - 15m chart, ETH-USDT-USDT (Binance USDT-M Perpetual), window matching
   `corpus/data/ohlcv_ETH-USDT-USDT_15m.csv`.
-- **Set the strategy input "Source" to `high`** before exporting.
-- Export "List of trades" → `tv_trades.csv`.
+- The strategy input "Source" is set to `high`.
+- The reference trades are in `tv_trades.csv`.
 - Pass = identical trade list. A divergence where the engine matches a
   *close*-sourced TV run instead means the override was ignored (the pre-fix
   bug).

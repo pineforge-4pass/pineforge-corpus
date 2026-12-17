@@ -20,9 +20,8 @@
 // argument OMITTED so TV's sizing engine takes over. Same Monday
 // 00:00 UTC trigger and 1-bar exit as parity-probe-03.
 //
-// TV setup: 15m chart on BINANCE:ETHUSDT.P, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. Export "List of Trades" to
-// ``tv_trades.csv`` in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("Parity probe 04 - percent_of_equity sizing", shorttitle="par_p04", overlay=true, initial_capital=1000000, commission_type=strategy.commission.percent, commission_value=0, slippage=0, default_qty_type=strategy.percent_of_equity, default_qty_value=99, pyramiding=0, process_orders_on_close=false)
 

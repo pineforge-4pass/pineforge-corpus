@@ -17,8 +17,8 @@
 // any disagreement. Combined-agreement gate keeps trade count modest
 // and pins the consensus bar.
 //
-// TV setup: 15m chart, ETH-USDT-USDT, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. Export trades to trades.csv.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF TA recompute probe 01 - MTF RSI MACD BB", shorttitle="TArec_p01_MTF", overlay=true,
      initial_capital=1000000, use_bar_magnifier=false,

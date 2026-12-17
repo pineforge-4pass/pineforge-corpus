@@ -26,19 +26,17 @@ Note: spec offered a `ta.pvi`-alone fallback if either index were unsupported.
 Both are supported by the transpiler (emitted as `ta::PVI` / `ta::NVI`), so the
 full NVI+PVI form is used; no fallback was needed.
 
-## Setup + export (TradingView)
-1. Symbol: **BINANCE:ETHUSDT.P** (ETH-USDT-USDT perpetual), timeframe **15m**.
-2. Chart timezone: **UTC** (Etc/UTC). The corpus feed is UTC-stamped.
-3. Load enough history to cover the corpus warmup window
-   (`data/ohlcv_ETH-USDT-USDT_15m_warmup6m.csv`, first bar 2024-10-19 21:00 UTC;
-   the EMA(255) needs ample warmup so include the full window before the test
-   period begins).
-4. Apply `strategy.pine` (no `strategy()` settings need changing — defaults in
-   the script: initial_capital=1000000, USD, commission 0%, slippage 0,
-   default_qty 1, pyramiding 1, process_orders_on_close=false).
-5. Strategy Tester -> **List of Trades** -> **Export** -> save as
-   `tv_trades.csv` in this directory.
-6. Move this directory into `corpus/validation/` to enroll the probe.
+## Case settings and next steps
+The case runs on the 15m chart of the same instrument as the corpus feed, with
+chart timezone **UTC** (Etc/UTC); the corpus feed is UTC-stamped. The history
+covers the corpus warmup window (first bar 2024-10-19 21:00 UTC): the EMA(255)
+needs ample warmup, so the full window before the test period begins is
+included. No `strategy()` settings need changing — defaults in the script:
+initial capital 1,000,000, commission 0%, slippage 0, default_qty 1, pyramiding
+1, process_orders_on_close=false. The reference trades are in `tv_trades.csv` in
+this directory.
+
+1. Move this directory into `corpus/validation/` to enroll the probe.
 
 ## Engine run (already done)
 - Feed: `corpus/data/ohlcv_ETH-USDT-USDT_15m_warmup6m.csv` (15m, warmup6m).

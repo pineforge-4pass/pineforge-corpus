@@ -4,5 +4,6 @@
 
 **Expected behavior**: Parity-anomaly. Pine v6 has no keyword to toggle volume_weighted; harness must call strategy_set_magnifier_volume_weighted(true) before run(). TV does not expose the same toggle so divergence vs TV trades is expected.
 
-**TV capture notes**:
-- TV trades.csv exported with magnifier ON, volume_weighted OFF (TV default).\n- Harness re-runs with volume_weighted=true; diff that run against TV export.
+**Reference run settings**:
+- The reference trades are in `tv_trades.csv`, run with magnifier ON, volume_weighted OFF (the default).
+- The harness re-runs with volume_weighted=true; that run is diffed against the reference trades.

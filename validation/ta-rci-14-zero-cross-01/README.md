@@ -16,18 +16,17 @@ the average-ranks (the tie-correct Spearman form). With 15m ETH closes, exact
 price ties inside a 14-bar window are rare but not impossible (round-number
 clustering, low-volatility runs), and near-tie windows push RCI very close to
 the ±0 threshold where the two formulas diverge by enough to flip a crossover.
-Only a TV export can adjudicate which form TradingView uses.
+Only the reference trades can adjudicate which of the two forms applies.
 
-## Setup + export
+## Setup
 See `../README.md`. Quick reference:
 - **Symbol / TF:** `ETH-USDT-USDT` (the corpus default feed), **15m** timeframe.
-- **Chart timezone:** match the corpus default (`Etc/UTC`); leave Strategy
-  Tester / chart TZ at UTC so exported timestamps align with the engine feed.
+- **Chart timezone:** match the corpus default (`Etc/UTC`), i.e. UTC, so the
+  reference trade timestamps align with the engine feed.
 - **strategy() settings:** none to change — defaults baked into `strategy.pine`
   (initial_capital=1000000, commission 0, slippage 0, qty=1 fixed, pyramiding=1,
   `process_orders_on_close=false`).
-- Apply `strategy.pine` → **Strategy Tester** → **List of Trades** → **Export**
-  → save the CSV as `tv_trades.csv` next to this README.
+- **Reference trades:** `tv_trades.csv` next to this README.
 - Then move this directory into `corpus/validation/` to enroll it in the sweep.
 
 ## Diagnostic interpretation

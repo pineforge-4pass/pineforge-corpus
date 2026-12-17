@@ -9,7 +9,7 @@ Cross-confirmed P0 (X7, C++#1/#2): `matrix.eigenvalues()` on rank-deficient cova
 - No spurious orders from NaN comparisons (`na > 1e-9` must be false).
 - >=10 closed trades via fallback EMA cross.
 
-## TV capture notes
+## Reference run settings
 - 15m chart, ETH-USDT-USDT, same window as `data/ohlcv_ETH-USDT-USDT_15m.csv`.
-- Manual TradingView export → `tv_trades.csv`.
+- The reference trades are in `tv_trades.csv`.
 - Compare entry comments: TV vs PineForge should both pick `L_fb` (fallback) on identical bars. Any `L_eig` entry is a NaN-handling divergence.

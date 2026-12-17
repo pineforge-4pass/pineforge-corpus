@@ -18,17 +18,15 @@ its array return shape. Validates:
 The trigger is a pure `close` vs level crossover/crossunder, so any divergence
 isolates the pivot computation + array access, not entry/sizing/exit logic.
 
-## TradingView export recipe
-1. Symbol: **ETH-USDT-USDT** (the corpus default feed; any ETH-USDT perp on your
-   data source that matches `data/ohlcv_ETH-USDT-USDT_15m_warmup6m.csv`).
-2. Timeframe: **15m**.
-3. Chart timezone: **UTC** (Exchange/UTC — must match the engine bar timestamps).
-4. Strategy settings: leave `strategy(...)` defaults as declared in `strategy.pine`
-   (initial_capital=1000000, commission 0, slippage 0, qty=1 fixed, pyramiding=1,
-   process_orders_on_close=false). No setting changes required.
-5. Apply `strategy.pine` to the chart → open **Strategy Tester** → **List of Trades**
-   → **Export** → save as `tv_trades.csv` in this directory.
-6. Move this directory into `corpus/validation/` to enroll it in the parity sweep.
+## Case settings and next steps
+The case runs on the 15m corpus default feed, with chart timezone **UTC** (it
+must match the engine bar timestamps). Strategy settings are the `strategy(...)`
+defaults as declared in `strategy.pine` (initial capital 1,000,000, commission
+0, slippage 0, qty=1 fixed, pyramiding=1, process_orders_on_close=false); no
+setting changes are required. The reference trades are in `tv_trades.csv` in
+this directory.
+
+1. Move this directory into `corpus/validation/` to enroll it in the parity sweep.
 
 ## Notes on `anchor`
 In native Pine, `anchor` is a per-period boolean (e.g. `timeframe.change("1D")`). This

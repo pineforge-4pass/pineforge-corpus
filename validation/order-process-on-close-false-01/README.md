@@ -6,4 +6,4 @@
 
 **Risk**: TV-default semantics drift; signal-bar vs next-bar fill timing.
 
-**TV capture**: export TradingView "List of trades" to `tv_trades.csv` once captured. Same window as `data/ohlcv_ETH-USDT-USDT_15m.csv`. Diff against probe-02 export to validate next-bar shift.
+**Reference trades**: held in `tv_trades.csv`. Same window as the corpus 15m bar feed. Diff against the probe-02 reference trades to validate next-bar shift.

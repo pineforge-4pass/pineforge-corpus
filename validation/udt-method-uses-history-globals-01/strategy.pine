@@ -24,9 +24,8 @@
 // returns ``high[lookback] - low[lookback]``. Entry fires when
 // changeRate > 1% and EMA cross.
 //
-// TV setup: 15m chart, ETH-USDT-USDT, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. Export the trade list to trades.csv
-// in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF UDT probe 11 - history in method", shorttitle="UDT_p11_HIST", overlay=true,
      initial_capital=1000000,

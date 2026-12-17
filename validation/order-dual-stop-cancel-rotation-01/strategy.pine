@@ -7,8 +7,8 @@
 // Purpose: isolate alternating long/short stop entries with explicit cancel of
 // the opposite id, matching the order-lifecycle shape in parabolic-asr/52 while
 // removing EMA/SAR state.
-// TV setup: 15m chart, same symbol/window as data/ohlcv_ETH-USDT-USDT_15m.csv.
-// Export TradingView "List of trades" to trades.csv in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF probe 63 - dual stop cancel rotation", shorttitle="PF_P63_DUALCANCEL", overlay=true,
      initial_capital=1000000,

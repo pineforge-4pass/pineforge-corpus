@@ -4,7 +4,7 @@
 
 **Expected behavior**: Excellent (parity baseline). TV uses ENDPOINTS so this dir is the TV-export ground truth for the magnifier-dist family.
 
-**TV capture notes**:
+**Reference run settings**:
 - 15m ETH-USDT-USDT, full corpus window.
-- Magnifier ON in TV settings (TV default = ENDPOINTS).
-- Save TV List of trades as trades.csv. Other 5 sibling dirs reuse this baseline; their runs are harness-only.
+- Magnifier ON for the reference run (default ENDPOINTS distribution).
+- The reference trades are in `tv_trades.csv`. Other 5 sibling dirs reuse this baseline; their runs are harness-only.

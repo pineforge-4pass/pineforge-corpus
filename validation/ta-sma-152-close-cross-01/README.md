@@ -5,10 +5,10 @@ Isolate `ta.sma(close, 152)` over a long window (~38h on 15m TF). Tests engine s
 
 Targets long-window SMA paths used by community-style market-structure-shift logic (this corpus does not redistribute that script) and any other SMA(152)-consuming surface in this tree.
 
-## Setup + export
+## Setup
 Standard corpus workflow (score with the engine repo's `scripts/verify_corpus.py`). Quick reference:
 - Symbol/TF: ETH-USDT-USDT 15m, full warmup6m window
-- Apply `strategy.pine` → Strategy Tester → List of Trades → CSV → `tv_trades.csv` next to this README
+- Reference trades: `tv_trades.csv` next to this README
 
 ## Diagnostic interpretation
 | Result | Conclusion |

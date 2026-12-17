@@ -11,10 +11,10 @@ Engine #23 / codegen #9 — **history subscript on an `input.source` variable**
 - `src[1]` / `src[2]` are real history reads (`hl2` of prior bars), so the
   two-bar momentum-turn entries match TV's `hl2`-based computation.
 
-## TV capture notes
+## Reference run settings
 - 15m chart, ETH-USDT-USDT, window matching
   `corpus/data/ohlcv_ETH-USDT-USDT_15m.csv`.
-- Defaults (Source = hl2). Export "List of trades" → `tv_trades.csv`.
+- Defaults (Source = hl2). The reference trades are in `tv_trades.csv`.
 - Pass = identical trade list. A compile failure or frozen-`src[1]` behavior
   is the pre-fix bug.
 
