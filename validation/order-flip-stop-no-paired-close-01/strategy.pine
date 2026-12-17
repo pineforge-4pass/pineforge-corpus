@@ -16,10 +16,8 @@
 // stop at 0:45 — the stop level is just below the bar low so it almost
 // always fires next bar. NO strategy.close call. Cleanup short at 12:00.
 //
-// TV setup: 15m chart, ETH-USDT-USDT, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. Properties dialog: Pyramiding=1,
-// Order size = 1 contract. Export the trade list to trades.csv in this
-// folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed; Pyramiding=1, order size = 1 contract.
 //@version=6
 strategy("PF probe 92 - flip stop no paired close", shorttitle="PF_P92_NOCLOSE", overlay=true,
      initial_capital=1000000,

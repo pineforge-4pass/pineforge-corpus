@@ -13,7 +13,7 @@ purely off the zero-line sign change:
 - `ta.crossunder(cmo, 0)` -> `strategy.entry("S", strategy.short)`
 
 No signal line, no thresholds, no filters — the only moving part is CMO itself,
-so a TV List-of-Trades export adjudicates the engine's CMO warmup window and
+so the reference trades adjudicate the engine's CMO warmup window and
 up/down accumulation directly. CMO has no TradingView-parity coverage in the
 corpus yet.
 
@@ -22,22 +22,16 @@ corpus yet.
 - Feed: ETH-USDT-USDT 15m, 6-month warmup (corpus default feed).
 - Result: 6189 trades, net_profit=1442.20, 53929 bars -> `engine_trades.csv`.
 
-## TradingView export recipe
+## Case settings and next steps
 
-1. Open TradingView, chart symbol **ETHUSDT** (the perpetual / USDT-margined
-   feed matching `ETH-USDT-USDT`; use the same exchange the corpus feed was
-   sourced from).
-2. Set the timeframe to **15m**.
-3. Set the **chart timezone to UTC** (right-click the time axis -> Timezone ->
-   UTC) so exported timestamps line up with the engine's UTC bars.
-4. Paste the contents of `strategy.pine` into the Pine Editor and click
-   **Add to chart**. Do NOT change any `strategy()` setting — the script already
-   pins initial_capital=1000000, commission=0, slippage=0, default_qty=1,
-   pyramiding=1, process_orders_on_close=false.
-5. Open **Strategy Tester** -> **List of Trades** tab.
-6. Click **Export** (download icon) and save the CSV as `tv_trades.csv` in this
-   directory (`proposed-probes/ta-cmo-9-zero-cross-01/`).
-7. Move this whole directory into `corpus/validation/` so the corpus sweep
+The case runs on the 15m chart of the same instrument as the corpus feed, with
+the chart timezone set to UTC so the reference trade timestamps line up with the
+engine's UTC bars. No `strategy()` setting is changed — the script already pins
+initial_capital=1,000,000, commission=0, slippage=0, default_qty=1,
+pyramiding=1, process_orders_on_close=false. The reference trades are in
+`tv_trades.csv` in this directory.
+
+1. Move this whole directory into `corpus/validation/` so the corpus sweep
    (`./scripts/run_corpus.sh`) picks it up.
 
 ## Files
@@ -47,4 +41,4 @@ corpus yet.
 - `strategy.dylib`   — compiled engine strategy.
 - `engine_trades.csv`— engine run output (6189 trades).
 - `inputs.json`      — feed note (ETH-USDT-USDT 15m warmup6m).
-- `tv_trades.csv`    — (you add this) TradingView export for parity.
+- `tv_trades.csv`    — reference trades for parity.

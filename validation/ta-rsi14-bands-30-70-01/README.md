@@ -3,10 +3,10 @@
 ## Purpose
 Same isolated `ta.rsi(close, 14)` as probe 01 but with mean-reversion thresholds at 30 and 70. Cross-validates engine RSI at deeper extrema where Wilder smoothing can show different ULP-boundary behavior than mid-50 thresholds.
 
-## Setup + export
+## Setup
 See `../README.md`. Quick reference:
 - Symbol/TF: ETH-USDT-USDT 15m, full warmup6m window
-- Apply `strategy.pine` → Strategy Tester → List of Trades → CSV → `tv_trades.csv` next to this README
+- Reference trades: `tv_trades.csv` next to this README
 
 ## Diagnostic interpretation
 | Result | Conclusion |

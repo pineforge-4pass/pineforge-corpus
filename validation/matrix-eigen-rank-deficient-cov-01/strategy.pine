@@ -19,8 +19,8 @@
 // rank 2). The probe still pins NaN-from-Eigen behavior because the 3x3
 // path is evaluated every bar.
 //
-// TV setup: 15m chart, ETH-USDT-USDT, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. Export the trade list to tv_trades.csv.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF typed-matrix probe 02 - eigen rank deficient", shorttitle="TM_p02_EIG", overlay=true,
      initial_capital=1000000,

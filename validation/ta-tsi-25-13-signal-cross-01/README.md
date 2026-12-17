@@ -5,6 +5,5 @@ volume/state TA built-ins that had zero TradingView-parity coverage; verified
 `excellent` (trade-for-trade) on BINANCE:ETHUSDT.P 15m.
 
 ## Reproduce
-Symbol `BINANCE:ETHUSDT.P`, 15m, chart tz Asia/Taipei (UTC+8). Apply
-`strategy.pine` → Strategy Tester → List of Trades → Export CSV → `tv_trades.csv`.
-Then `scripts/verify_corpus.py <this dir>`.
+The case uses the 15m chart with chart tz Asia/Taipei (UTC+8); the reference
+trades are in `tv_trades.csv`. Then `scripts/verify_corpus.py <this dir>`.

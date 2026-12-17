@@ -5,8 +5,8 @@
 // PF TV golden 42 - close immediately vs next-bar market close
 //
 // Purpose: compare strategy.close(..., immediately=true) with ordinary strategy.close().
-// TV setup: 15m chart, same symbol/window as data/ohlcv_ETH-USDT-USDT_15m.csv.
-// Export TradingView "List of trades" to trades.csv in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF TV golden 42 - close immediate", shorttitle="PF_G42_CLOSE", overlay=true,
      initial_capital=1000000,

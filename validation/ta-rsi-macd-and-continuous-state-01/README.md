@@ -5,8 +5,8 @@ Mirror of `validation/37-regex-string-filter` with `str.match` REMOVED — `useR
 
 If 37-regex is moderate but this is excellent → bug in `str.match()` codegen or runtime. If this also drifts → bug in AND-combination of two value-cmp conds OR continuous-state pattern (compare with probe 06).
 
-## Setup + export
-See `../README.md`. Apply strategy.pine, export `tv_trades.csv`.
+## Reference trades
+The reference trades for `strategy.pine` are in `tv_trades.csv`.
 
 ## Diagnostic interpretation
 | 08 result | And given 06 + 07 results | Conclusion |

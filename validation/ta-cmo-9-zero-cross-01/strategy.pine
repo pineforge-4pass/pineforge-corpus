@@ -5,9 +5,9 @@
 // PF TA-isolate probe — CMO(9) zero-line cross.
 // Isolates ta.cmo (Chande Momentum Oscillator): a momentum oscillator built
 // from summed up/down moves over `length` bars, bounded [-100, +100]. This
-// probe drives a flat long/short flip purely off the CMO sign change so a TV
-// export adjudicates the engine's CMO warmup window and up/down accumulation
-// against TradingView with no other moving parts.
+// probe drives a flat long/short flip purely off the CMO sign change so the
+// reference trade list adjudicates the engine's CMO warmup window and up/down
+// accumulation with no other moving parts.
 //@version=6
 strategy("PF TA isolate - CMO(9) zero cross", shorttitle="TAI_CMO",
      overlay=false, initial_capital=1000000,

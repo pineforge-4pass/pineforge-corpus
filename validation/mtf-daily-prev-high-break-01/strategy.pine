@@ -9,11 +9,11 @@
 //
 // request.security(..., "D", high[1])
 //
-// Strict TV↔engine parity checklist:
-// - Use the same symbol feed as data/ohlcv_ETH-USDT-USDT_15m.csv (Binance USDT-M ETH).
-// - Match chart date range to the OHLCV file; TV “List of trades” must cover that window.
-// - Set validate_detailed_report / inputs.json: tv_trades_csv_tz = "utc" if chart TZ was UTC
-//   when exporting trades, else "utc_plus_8" (default). Mismatch causes ±8h pairing errors.
+// Strict parity conditions:
+// - The reference trades use the same symbol feed as the corpus 15m bar feed.
+// - The chart date range matches the OHLCV file; the reference trades must cover that window.
+// - validate_detailed_report / inputs.json: tv_trades_csv_tz = "utc" if the chart TZ was UTC,
+//   else "utc_plus_8" (default). A mismatch causes ±8h pairing errors.
 //@version=6
 strategy("PF MTF probe 04 — D high[1] break", shorttitle="MTF_p04", overlay=true,
      initial_capital=1000000,

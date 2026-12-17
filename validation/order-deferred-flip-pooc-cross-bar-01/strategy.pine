@@ -20,8 +20,8 @@
 // per week so the position notional stays well below initial_capital
 // (avoids TV's broker capital-cap split behaviour).
 //
-// TV setup: 15m chart, same symbol/window as data/ohlcv_ETH-USDT-USDT_15m.csv.
-// Export TradingView "List of trades" to trades.csv in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF probe 96 - multi-cycle POOC cross-bar", shorttitle="PF_P96_POOC",
      overlay=true, initial_capital=1000000,

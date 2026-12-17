@@ -17,9 +17,8 @@
 // Validation goal: bit-exact trade list. Pass = same set of bars trigger
 // pending stop entries, same set get cancelled before fill, same fills.
 //
-// TV setup: 15m chart, ETH-USDT-USDT (Binance USDT-M Perpetual). Full
-// window matching corpus/data/ohlcv_ETH-USDT-USDT_15m.csv. Strategy
-// properties: leave defaults. Export "List of trades" → tv_trades.csv.
+// Reference trades: tv_trades.csv in this folder. 15m bars over the full
+// window of the corpus 15m bar feed; strategy properties are the defaults.
 //@version=6
 strategy("PF probe 97c - range-expansion pending-stop isolate", shorttitle="PF_p97c_RNG",
      overlay=true, initial_capital=1000000,

@@ -7,7 +7,7 @@
 // parens, as a property — obv = ta.obv). OBV is an unbounded running sum that
 // adds/subtracts the full bar volume on every close tick, so the raw magnitude
 // and the cumulative-from-first-bar seeding are exactly the kind of thing that
-// only a TradingView export can adjudicate against the engine's ta::OBV.
+// only the reference trade list can adjudicate against the engine's ta::OBV.
 //@version=6
 strategy("PF TA isolate - OBV EMA(21) cross", shorttitle="TAI_OBV",
      overlay=false, initial_capital=1000000,

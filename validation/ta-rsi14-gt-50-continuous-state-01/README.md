@@ -12,8 +12,8 @@ else
 
 If probe 01 excellent but this drifts → engine bug is in continuous-state strategy.entry/close sequencing, not RSI math.
 
-## Setup + export
-See `../README.md`. ETH-USDT-USDT.P 15m, full warmup6m window. Apply strategy.pine, export trade list as `tv_trades.csv`.
+## Setup
+See `../README.md`. Runs on the corpus default feed, 15m, full warmup6m window. The reference trades are in `tv_trades.csv`.
 
 ## Diagnostic interpretation
 | 06 result | Conclusion |

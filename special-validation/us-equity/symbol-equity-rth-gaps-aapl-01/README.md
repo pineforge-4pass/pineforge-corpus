@@ -44,25 +44,18 @@ Recommended characteristics:
 - Timestamps interpreted in chart timezone `America/New_York`
   (`chart_timezone` in `inputs.json`).
 
-## TradingView export recipe (capture tv_trades.csv)
+## Case settings and next steps
 
-1. Open a **NASDAQ:AAPL** chart, timeframe **5m**.
-2. Set the **chart timezone** to **America/New_York** (Exchange tz):
-   right-click the time axis → *Timezone* → *(UTC-05:00/-04:00) New York*,
-   or bottom-right clock → New York.
-3. Ensure the chart shows the **regular session only** so RTH bars match
-   (Chart settings → Symbol → *Regular Trading Hours*), matching the
-   `0930-1600` session override.
-4. Apply this probe's `strategy.pine` (Pine Editor → paste → *Add to chart*).
-5. Use the **default `strategy(...)` settings** baked into the script
-   (initial_capital 1,000,000 USD; commission 0%; slippage 0; qty 1 contract;
-   pyramiding 1; process_orders_on_close = false). Do not override them in the
-   Strategy Tester Properties tab.
-6. Pick a contiguous date range that includes several overnight gaps
-   (e.g. ~3 months of 5m data) and note it for reproducibility.
-7. Strategy Tester → **List of Trades** → **Export** → save as
-   `tv_trades.csv` **in this directory**.
-8. Move this directory into `corpus/validation/` (suggested:
+The reference run uses the 5m chart with chart timezone **America/New_York**,
+showing the **regular session only** so the RTH bars match the `0930-1600`
+session override. Strategy settings are the **default `strategy(...)` settings**
+baked into the script (initial capital 1,000,000; commission 0%; slippage 0; qty
+1 contract; pyramiding 1; process_orders_on_close = false), not overridden. The
+window is a contiguous date range that includes several overnight gaps (e.g.
+~3 months of 5m data). The reference trades are in `tv_trades.csv` **in this
+directory**.
+
+1. Move this directory into `corpus/validation/` (suggested:
    `corpus/validation/symbol-specified/AAPL/`) so the corpus runner picks it up.
 
 ## Files

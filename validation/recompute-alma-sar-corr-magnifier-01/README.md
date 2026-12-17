@@ -4,7 +4,7 @@
 
 **Expected behavior**: Parity-anomaly possible. These three classes have never been round-tripped under recompute. First-emission landmine candidate; magnifier ON exercises sub-bar recompute.
 
-**TV capture notes**:
+**Reference run settings**:
 - 15m ETH-USDT-USDT, full corpus window.
-- Magnifier ON in TV settings (default ENDPOINTS distribution).
-- Save TV List of trades as trades.csv in this folder.
+- Magnifier ON for the reference run (default ENDPOINTS distribution).
+- The reference trades are in `tv_trades.csv` in this folder.

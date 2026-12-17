@@ -16,8 +16,8 @@
 // non-trivial). Exit on EMA cross-under. Produces ~15-40 trades per
 // 36k-bar window depending on ETH volatility regime.
 //
-// TV setup: 15m chart, ETH-USDT-USDT, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. Export trade list to tv_trades.csv.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF lower-tf probe 01 - float ratio15", shorttitle="LTF_p01_F15", overlay=true,
      initial_capital=1000000,

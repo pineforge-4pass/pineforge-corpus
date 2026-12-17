@@ -22,9 +22,8 @@
 // bullish anomaly (|z|>2 on an up-bar, ``close > open``). Close the
 // long on a high-volume bearish anomaly (|z|>2 on a down-bar).
 //
-// TV setup: 15m chart, ETH-USDT-USDT, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. Export the trade list to trades.csv
-// in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("VCP probe 04 - vol zscore anomaly", shorttitle="VCP_p04",
      overlay=true, initial_capital=1000000,

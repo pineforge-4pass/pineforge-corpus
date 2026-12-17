@@ -7,8 +7,8 @@
 // INSIDE request.security(..., "W", ...) so the SMA state runs on the weekly
 // HTF series, then the LTF close crosses that weekly SMA. The "W" timeframe
 // forces ISO Monday-based week-boundary bucketing in the engine; this is the
-// only corpus probe driving trades off a calendar-WEEK security() chain, so a
-// TV export adjudicates the week-open alignment + HTF→LTF roll-forward.
+// only corpus probe driving trades off a calendar-WEEK security() chain, so the
+// reference trade list adjudicates the week-open alignment + HTF→LTF roll-forward.
 //@version=6
 strategy("PF MTF probe - weekly SMA(10) cross", shorttitle="MTF_WSMA", overlay=true,
      initial_capital=1000000,

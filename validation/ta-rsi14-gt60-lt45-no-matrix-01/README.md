@@ -7,8 +7,8 @@ If this is excellent and typed-matrix-01 still drifts → bug isolated to the ma
 
 If this drifts too → bug in RSI value-comparison entry/exit pattern with explicit `position_size` guards (different from probes 01/02/06 which don't use those guards).
 
-## Setup + export
-See `../README.md`. Apply strategy.pine, export `tv_trades.csv`.
+## Reference trades
+The reference trades for `strategy.pine` are in `tv_trades.csv`.
 
 ## Diagnostic interpretation
 | 09 result | Conclusion |

@@ -27,9 +27,8 @@
 // Trade shape (when fixed): long-only EMA crossover gated on score
 // returned via the user function -> method chain.
 //
-// TV setup: 15m chart, ETH-USDT-USDT, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. Export the trade list to trades.csv
-// in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF UDT probe 20 - udt from user func", shorttitle="UDT_p20_UFR", overlay=true,
      initial_capital=1000000,

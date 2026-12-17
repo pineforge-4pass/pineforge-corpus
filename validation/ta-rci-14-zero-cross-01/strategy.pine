@@ -9,8 +9,8 @@
 // when there are NO tied prices in the window. On ties TV may instead use
 // Pearson correlation on average-ranks (the tie-correct form). This probe
 // drives entries purely off the sign of RCI so any d^2-vs-Pearson-on-ties
-// divergence surfaces as a trade-count / fill-price drift that only a TV
-// export can adjudicate.
+// divergence surfaces as a trade-count / fill-price drift that only the
+// reference trade list can adjudicate.
 //@version=6
 strategy("PF TA isolate - RCI(14) zero cross", shorttitle="TAI_RCI",
      overlay=false, initial_capital=1000000,

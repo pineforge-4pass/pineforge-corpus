@@ -17,18 +17,17 @@
 // holds the entry indefinitely and produces no margin-call exit. This
 // probe is EXPECTED TO EXPOSE that gap — the divergence (TV emits a
 // Margin Call exit, engine does not) is the finding, not a bug to mask.
-// When exporting TV's List of Trades, be sure to capture the rows whose
-// Type / Signal is "Margin Call" (TV labels the forced exit explicitly).
+// The reference trades include the rows whose Type / Signal is "Margin Call"
+// (the forced exit is labeled explicitly).
 //
 // Logic is intentionally minimal: one large fixed-qty long on the first
 // bar after warmup, sized so that a routine adverse 15m perp move at 5x
 // can wipe the margin. No exit, no pyramiding beyond the single entry.
 //
-// TV setup: 15m chart on BINANCE:ETHUSDT.P (Binance USDT-M perpetual).
-// Set the Strategy Tester margin to 20% long / 20% short to match the
-// `margin_long=20, margin_short=20` declaration (TV reads these from the
-// script header, but verify the Properties tab shows 20/20). Export
-// "List of Trades" — INCLUDING the Margin Call row — to tv_trades.csv.
+// Reference run: 15m bars, same symbol as the corpus 15m bar feed, margin 20%
+// long / 20% short to match the `margin_long=20, margin_short=20` declaration
+// (read from the script header). The reference trades in tv_trades.csv include
+// the Margin Call row.
 //@version=6
 strategy("leverage-margin-call-perp-5x-01", shorttitle="lev_mc5x",
      overlay=true, initial_capital=1000000,

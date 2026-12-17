@@ -24,9 +24,8 @@
 // ``[stop, limit, qty]``; caller destructures and feeds straight
 // into entry + bracketed exit.
 //
-// TV setup: 15m chart, ETH-USDT-USDT, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. Export the trade list to trades.csv
-// in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF UDT probe 17 - tuple return", shorttitle="UDT_p17_TUP", overlay=true,
      initial_capital=1000000,

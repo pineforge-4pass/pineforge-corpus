@@ -14,16 +14,16 @@
 // Detail
 // ------
 // One **closed** long per **HTF close change** (15m chart → `request.security` 60m `close`,
-// `lookahead_off`). Compare your TradingView “List of trades” CSV to PineForge’s backtest
+// `lookahead_off`). Compare the reference trade list with PineForge’s backtest
 // on the **same** OHLCV window (e.g. `data/ohlcv_ETH-USDT-USDT_15m.csv`).
 //
-// TradingView setup (match PineForge validation feed)
+// Reference run (match PineForge validation feed)
 // --------------------------------------------------
-// • Chart: **15m** (must match the CSV bar size you use in PineForge).
-// • Symbol: **same** as OHLCV (e.g. ETHUSDT perpetual on Binance if that is your feed).
+// • Chart: **15m** (must match the CSV bar size used in PineForge).
+// • Symbol: **same** as OHLCV.
 // • Strategy settings: **Initial capital** 1e6, **Order size** fixed **1** contract/share,
 //   **Commission** 0%, **Slippage** 0, **Pyramiding** 1 (below).
-// • Deep backtest: on. Export **List of trades** CSV after running.
+// • Deep backtest: on.
 //
 // What each trade is
 // ------------------

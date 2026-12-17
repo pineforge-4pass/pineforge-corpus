@@ -7,8 +7,8 @@
 //   cog = -sum(src[i] * (i+1)) / sum(src[i]) over a length window.
 // COG is a SMA-weighted ratio with the distinctive negative sign and the
 // 1-based position weighting; this probe adjudicates the engine's COG window
-// seeding, weight indexing, and divide-by-sum normalization against a TV
-// export. The EMA(5) signal cross is the trigger only.
+// seeding, weight indexing, and divide-by-sum normalization against the
+// reference trade list. The EMA(5) signal cross is the trigger only.
 //@version=6
 strategy("PF TA isolate - COG(10) signal cross", shorttitle="TAI_COG",
      overlay=false, initial_capital=1000000,

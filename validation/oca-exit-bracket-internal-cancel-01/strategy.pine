@@ -16,7 +16,7 @@
 // Trade shape: long-only RSI<30 cross-up, qty=1, ATR-wide bracket so
 // volatile bars routinely sweep both sides.
 //
-// TV setup: 15m chart, ETH-USDT-USDT.
+// Reference run: 15m bars, same symbol as the corpus 15m bar feed.
 //@version=6
 strategy("PF OCA probe 01 - exit bracket cancel", shorttitle="OCA_p01_3WAY", overlay=true,
      initial_capital=1000000,

@@ -12,8 +12,9 @@
 // detected; entry executes only on the bar whose close is confirmed
 // (barstate.isconfirmed). Exit on opposite cross also confirmed.
 //
-// TV setup: 15m chart, ETH-USDT-USDT, magnifier OFF. Export trades to
-// trades.csv. Compare against 01a/trades.csv for bar-identical fills.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol as the
+// corpus 15m bar feed, magnifier OFF. Compare against 01a/tv_trades.csv for
+// bar-identical fills.
 //@version=6
 strategy("PF barstate-magnifier probe 01b - isconfirmed OFF", shorttitle="BSM_01b_OFF", overlay=true,
      initial_capital=1000000, use_bar_magnifier=false,

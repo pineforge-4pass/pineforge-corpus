@@ -19,7 +19,7 @@ driven off a **calendar-week** `request.security` chain, so it exercises:
 - `lookahead_off` semantics (the current, still-forming week's SMA value is the
   one confirmed at the *previous* week close, rolled forward).
 
-A TradingView "List of trades" export adjudicates the week-open alignment and
+The reference trade list in this folder adjudicates the week-open alignment and
 the roll-forward against the engine.
 
 ## Engine result (for reference)
@@ -27,25 +27,19 @@ the roll-forward against the engine.
 - Feed: `corpus/data/ohlcv_ETH-USDT-USDT_15m_warmup6m.csv` (default corpus feed).
 - Engine: **96 trades**, net_profit ≈ 4736.94, 53929 bars. See `engine_trades.csv`.
 
-## TradingView export recipe
+## Case settings and next steps
 
-1. Open a TradingView chart for symbol **ETHUSDT.P** on the **BINANCE** exchange
-   (perpetual; the corpus feed is `ETH-USDT-USDT`). Use whichever data source
-   matches the corpus OHLCV — the corpus default is Binance ETH-USDT perpetual.
-2. Set the chart **timeframe to 15m**.
-3. Set the chart **timezone to UTC** (right-click the time axis → Timezone → UTC).
-   The corpus runs the engine on its UTC fast path; the chart TZ must match or
-   the weekly buckets shift and trades diverge.
-4. Pine Editor → paste the contents of `strategy.pine` → **Add to chart**.
-5. Do **not** change any `strategy(...)` settings — the script already pins
-   `initial_capital=1000000`, `commission_value=0`, `slippage=0`,
-   `default_qty_value=1`, `pyramiding=1`, `process_orders_on_close=false`.
-   In Strategy Tester → Properties, confirm Commission = 0, Slippage = 0,
-   Order size = 1 contract, Pyramiding = 1, Recalculate = off,
-   "Fill orders on bar close" = off.
-6. Strategy Tester → **List of Trades** → **Export** (download icon).
-7. Save the exported CSV as **`tv_trades.csv`** in this directory.
-8. Move this whole directory into `corpus/validation/` to enroll it in the
+The case runs on the 15m chart of the same instrument as the corpus feed, with
+the chart **timezone UTC**: the corpus runs the engine on its UTC fast path, and
+a different chart timezone would shift the weekly buckets so trades diverge. No
+`strategy(...)` setting is changed — the script already pins initial capital
+1,000,000, `commission_value=0`, `slippage=0`, `default_qty_value=1`,
+`pyramiding=1`, `process_orders_on_close=false`, so the effective settings are
+Commission = 0, Slippage = 0, Order size = 1 contract, Pyramiding = 1,
+Recalculate = off, "Fill orders on bar close" = off. The reference trades are in
+**`tv_trades.csv`** in this directory.
+
+1. Move this whole directory into `corpus/validation/` to enroll it in the
    parity sweep (`./scripts/run_corpus.sh`).
 
 ### Notes on alignment
@@ -53,7 +47,7 @@ the roll-forward against the engine.
 - The engine comparison window matches the non-warmup reference feed
   (`corpus/data/ohlcv_ETH-USDT-USDT_15m.csv`), which begins **2025-04-20 UTC**.
   Warmup bars before that prime the weekly SMA so the first compared trade is
-  not a warmup artifact. Export a TV window that comfortably covers this range.
-- If your TV chart and the corpus feed disagree on a few early weekly bars, the
+  not a warmup artifact. The reference window has to comfortably cover this range.
+- If the reference chart and the corpus feed disagree on a few early weekly bars, the
   expected divergence is confined to the very first weekly-SMA window
   (`ta.sma(close,10)` on weekly bars = ~10 weeks of priming).

@@ -19,15 +19,14 @@ drift is attributable to the `ta.pvt` series alone. Validates:
 `ta.pvt` shares the running-accumulator path with `ta.obv/accdist/nvi/pvi` and has
 ZERO TradingView-parity coverage in this corpus.
 
-## Setup + export
+## Setup
 See `../README.md`. Quick reference:
 - Symbol/TF: **ETH-USDT-USDT 15m**, full warmup6m window (corpus default feed)
 - Chart timezone: **UTC** (engine `engine_chart_timezone` default for this feed)
 - No non-default `strategy()` settings to change — declaration matches corpus baseline
   (initial_capital=1000000, commission 0, slippage 0, default_qty 1, pyramiding 1,
   process_orders_on_close=false)
-- Apply `strategy.pine` → Strategy Tester → List of Trades → Export → save as
-  `tv_trades.csv` next to this README → move this dir into `corpus/validation/`
+- Reference trades: `tv_trades.csv` next to this README; move this dir into `corpus/validation/`
 
 ## Diagnostic interpretation
 | Result | Conclusion |

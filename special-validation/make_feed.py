@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
-"""make_feed.py — build the engine OHLCV feed from raw TradingView chart exports.
+"""make_feed.py — build the engine OHLCV feed from raw bar CSV files.
 
-TradingView's chart-data export ("Export chart data…") emits one CSV per pull
-with columns:  time,open,high,low,close,Volume  where ``time`` is unix SECONDS.
-TV caps a single export at ~20k bars, so a year of 5m SPX needs two overlapping
-pulls. This merges any number of such CSVs into the engine feed format
+Each raw file has the columns:  time,open,high,low,close,Volume  where ``time``
+is unix SECONDS. The raw files may overlap in time. This merges any number of
+such CSVs into the engine feed format
 ``timestamp,open,high,low,close,volume`` (unix MILLISECONDS), de-duplicating by
 timestamp and sorting ascending.
 
 Usage:
     python make_feed.py OUT.csv RAW1.csv RAW2.csv [RAW3.csv ...]
 
-Example (from this dir, after exporting the two SPX 5m pulls to ~/Downloads):
+Example (from this dir, with two raw files):
     python make_feed.py ohlcv_SPX_5m.csv \
-        ~/Downloads/"SP_SPX, 5_ccb9a.csv" ~/Downloads/"SP_SPX, 5_d57de.csv"
+        raw_a.csv raw_b.csv
 """
 import csv
 import sys
@@ -39,7 +38,7 @@ def main(argv: list[str]) -> int:
         for ts in sorted(bars):
             o, h, l, c, v = bars[ts]
             w.writerow([ts, o, h, l, c, v])
-    print(f"wrote {out_path}: {len(bars)} unique bars from {len(src_paths)} export(s)")
+    print(f"wrote {out_path}: {len(bars)} unique bars from {len(src_paths)} input file(s)")
     return 0
 
 

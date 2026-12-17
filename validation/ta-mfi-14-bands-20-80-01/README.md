@@ -16,17 +16,14 @@ volume, positive/negative flow split, RSI-style ratio), not the band logic.
 **Engine baseline**: 442 trades (639 raw), net_profit=-186.09 over 53929 bars on
 the default ETH-USDT-USDT 15m feed (warmup 6m).
 
-## TradingView export recipe
+## Case settings and next steps
 
-1. Symbol: **ETH-USDT-USDT** (the corpus default feed; the exchange/pair must
-   match the engine `ohlcv_csv` exactly so volume is identical — volume drives MFI).
-2. Timeframe: **15m**.
-3. Chart timezone: **UTC** (Exchange/UTC; corpus default).
-4. Bar Magnifier: **OFF** in Strategy Tester settings.
-5. Strategy properties — leave at script defaults (the `strategy(...)` call already
-   pins initial_capital=1000000, commission 0, slippage 0, qty 1, pyramiding 1,
-   process_orders_on_close=false). Do not override.
-6. Apply `strategy.pine` to the chart.
-7. Open **Strategy Tester -> List of Trades**.
-8. **Export** the list -> save as `tv_trades.csv` in this directory.
-9. Move this directory into `corpus/validation/` to enroll it in the parity sweep.
+The case runs on the 15m corpus default feed, with chart timezone **UTC** (the
+corpus default). The reference bars must match the engine `ohlcv_csv` exactly so
+volume is identical — volume drives MFI. Bar Magnifier is **OFF**. Strategy
+properties are the script defaults (the `strategy(...)` call already pins
+initial capital 1,000,000, commission 0, slippage 0, qty 1, pyramiding 1,
+process_orders_on_close=false), not overridden. The reference trades are in
+`tv_trades.csv` in this directory.
+
+1. Move this directory into `corpus/validation/` to enroll it in the parity sweep.

@@ -6,4 +6,4 @@
 
 **Risk**: carry capture order in single `on_bar`, stale stop-entry leftover after flat reset, pyramiding stack reset boundary.
 
-**TV capture**: export TradingView "List of trades" to `tv_trades.csv` once captured. Same window as `data/ohlcv_ETH-USDT-USDT_15m.csv`.
+**Reference trades**: held in `tv_trades.csv`. Same window as the corpus 15m bar feed.

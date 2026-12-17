@@ -28,9 +28,8 @@
 // (smoothed RSI > 60 with falling RSI vs rising 5-bar price reference,
 // VCP's exact ``rsiDivBear``).
 //
-// TV setup: 15m chart, ETH-USDT-USDT, same window as
-// data/ohlcv_ETH-USDT-USDT_15m.csv. Export the trade list to trades.csv
-// in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("VCP probe 03 - rsi smooth divergence", shorttitle="VCP_p03",
      overlay=true, initial_capital=1000000,

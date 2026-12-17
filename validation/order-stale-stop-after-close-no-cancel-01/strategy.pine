@@ -7,8 +7,8 @@
 // Purpose: isolate stale opposite pending stops around market closes. This is
 // closer to probe 58 than probe 76 because positions are explicitly closed,
 // but it avoids four-bar repeated modification windows.
-// TV setup: 15m chart, same symbol/window as data/ohlcv_ETH-USDT-USDT_15m.csv.
-// Export TradingView "List of trades" to trades.csv in this folder.
+// Reference trades: tv_trades.csv in this folder. 15m bars, same symbol and
+// window as the corpus 15m bar feed.
 //@version=6
 strategy("PF probe 77 - stale stop after close", shorttitle="PF_P77_STALESTOP", overlay=true,
      initial_capital=1000000,
